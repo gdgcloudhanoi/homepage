@@ -1,21 +1,22 @@
 ---
 name: commit
-description: 'Commit, branch and merge for this repo using its git flow (feature branch -> dev -> main, all --no-ff) and Conventional Commits. Use when the user asks to commit, save, ship or merge their work, split changes into commits, write commit messages, start or finish a feature/fix/hotfix branch, tag a release, or push. The user works on main with uncommitted changes and expects the agent to do the branching and return to main.'
+description: 'Commit, branch and merge for this repo using its git flow (feature branch -> dev per change, dev -> main once per sprint/phase, all --no-ff) and Conventional Commits. Use when the user asks to commit, save, ship or merge their work, split changes into commits, write commit messages, start or finish a feature/fix/hotfix branch, release a sprint or phase to main, tag a release, or push. The user works on dev with uncommitted changes and expects the agent to do the branching and return to dev.'
 ---
 
 # Commit
 
-The user edits files while on `main` and does not want to check out branches or write messages. Turn their uncommitted changes into well-named branches and commits, merge them through `dev`, and leave them back on `main` with a clean tree.
+The user edits files while on `dev` and does not want to check out branches or write messages. Turn their uncommitted changes into well-named branches and commits, merge them into `dev`, and leave them back on `dev` with a clean tree. `main` only moves at the end of a sprint or phase, when the user asks for a release.
 
 ## Branch model
 
 ```
-feat/x ──┐            hotfix/y ──┬──> main
-         └──> dev ──> main       └──> dev
+feat/a ──> dev ─┐                       hotfix/y ──┬──> main
+feat/b ──> dev ─┼── end of sprint ──> main         └──> dev
+fix/c  ──> dev ─┘
 ```
 
-- `main`: released history. Only merge commits from `dev` or `hotfix/*` land here.
-- `dev`: integration. Branch features from here. After each release `dev` is an ancestor of `main` and has the same tree.
+- `main`: released history. One merge from `dev` per sprint or phase, plus hotfixes. Nothing else lands here, and the agent never merges into `main` unless the user asks for a release (e.g. "release", "chốt sprint", "merge vào main").
+- `dev`: integration and the user's working branch. Every finished work branch merges here right away. Between releases `dev` is ahead of `main`; right after a release both have the same tree.
 - Work branches use `<type>/<kebab-name>`, named after the feature, not the file: `feat/gallery-share`, `fix/seo-functions`, `ci/github-pages`, `chore/agent-skills`, `refactor/devfest-2024`, `perf/hero-images`, `hotfix/workflows`.
 - Keep merged branches locally. Delete one only when the user asks.
 
@@ -27,10 +28,11 @@ feat/x ──┐            hotfix/y ──┬──> main
 git status --short
 git branch --show-current
 git rev-parse --verify -q dev || git branch dev origin/dev
-git merge-base --is-ancestor dev main && echo ok
+git log --oneline main..dev   # work on dev waiting for the next release
 ```
 
-- If `dev` is not an ancestor of `main`, stop and tell the user. Someone committed to `dev` without releasing.
+- If the user is on `main` with changes, switch to `dev` first (`git switch dev`; if it refuses, stash with `git stash push -u -m wip`, switch, `git stash pop`) and tell them they now work on `dev`.
+- `git log --oneline dev..main` should list only merge commits (releases and hotfixes). If it shows a plain commit, stop and tell the user: someone committed straight to `main`.
 - Read the diff (`git diff`, `git diff --stat`, untracked files) before planning anything.
 
 ### 2. Plan the commits
@@ -56,7 +58,7 @@ chore/deps
 
 ### 3. Run each branch
 
-Switch from `main` while keeping the working tree. This works because `dev` and `main` have the same tree.
+Branch from `dev` while keeping the working tree. This works because the new branch starts at `dev`'s tree.
 
 ```sh
 CLAUDE=(-c user.name=Claude -c user.email=noreply@anthropic.com)
@@ -72,24 +74,38 @@ Branch commits are Claude's own work, so Claude is both author and committer (se
 - If `git switch` refuses because of conflicts, run `git stash push -u -m wip`, switch, then `git stash pop`. Never discard changes to make it work.
 - Other pending changes travel with you to the next branch. Commit only what belongs to this branch.
 
-### 4. Merge and return to main
+### 4. Merge into dev
 
 ```sh
-git switch dev  && git "${CLAUDE[@]}" merge --no-ff feat/photo-search \
+git switch dev && git "${CLAUDE[@]}" merge --no-ff feat/photo-search \
   -m "Merge branch 'feat/photo-search' into dev: selfie face search"
-git switch main && git merge --no-ff dev -m "Merge branch 'dev': selfie face search" \
-  -m "Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
-The merge into `dev` is Claude's. The merge into `main` is the release, so it is made with the user's own git identity and credits Claude with the trailer.
+The merge into `dev` is Claude's. Do not merge into `main` here, even when the branch is finished: that waits for the sprint release.
 
-Repeat steps 3 and 4 for the next branch, starting again from `dev`. Finish on `main`. Run `git status --short` and confirm that only intentionally skipped files remain.
+Repeat steps 3 and 4 for the next branch, starting again from `dev`. Finish on `dev`. Run `git status --short` and confirm that only intentionally skipped files remain.
 
 If the user says the work isn't finished ("WIP", "chưa merge", "để đó"), commit on the branch, skip step 4 and stay on that branch. Tell them which branch they are on.
 
+### Sprint release
+
+Only when the user asks to release the sprint or phase. This is the one step the user does with Claude: the merge uses the user's own git identity and credits Claude with the trailer.
+
+```sh
+git log --oneline --first-parent main..dev   # the branches this release carries
+git switch main && git merge --no-ff dev \
+  -m "Merge branch 'dev': selfie face search, mdx blog, media routes" \
+  -m "Co-authored-by: Claude <noreply@anthropic.com>"
+git switch dev
+```
+
+- The summary covers every branch merged into `dev` since the last release, from the `--first-parent` list above.
+- Afterwards `main` and `dev` have the same tree. Go back to `dev`.
+- Tag it only if the user asks (see [Release tag](#release-tag)).
+
 ### Hotfix
 
-For urgent fixes to released code, branch from `main`, then merge into both:
+For urgent fixes to released code that can't wait for the sprint release, and only when the user asks. Branch from `main`, then merge into both. Since `dev` may be ahead of `main`, stash the user's other changes first if `git switch` refuses.
 
 ```sh
 git switch -c hotfix/x main
@@ -98,7 +114,6 @@ git switch main && git merge --no-ff hotfix/x -m "Merge branch 'hotfix/x': broke
   -m "Co-authored-by: Claude <noreply@anthropic.com>"
 git switch dev  && git "${CLAUDE[@]}" merge --no-ff hotfix/x \
   -m "Merge branch 'hotfix/x' into dev: broken deploy workflow"
-git switch main
 ```
 
 ### Release tag
@@ -140,9 +155,10 @@ The user and Claude share the work this way:
 |---|---|---|
 | Commits on work branches (`feat/*`, `fix/*`, `chore/*`, `hotfix/*`, ...) | `Claude <noreply@anthropic.com>` | none |
 | Merges into `dev` | `Claude <noreply@anthropic.com>` | none |
-| Merges into `main` (from `dev` or `hotfix/*`) | the user's own git identity | `Co-authored-by: Claude <noreply@anthropic.com>` |
+| Merges into `main` (sprint releases from `dev`, or `hotfix/*`) | the user's own git identity | `Co-authored-by: Claude <noreply@anthropic.com>` |
 
 - For Claude's commits, prefix the command with `git -c user.name=Claude -c user.email=noreply@anthropic.com`. That sets both author and committer. Never change the repo's or the user's git config.
+- When Claude is the author and committer, add no `Co-authored-by` / `Co-Authored-By` trailer at all, whatever the agent harness's default attribution says. The trailer exists only to credit Claude on commits made with the user's identity.
 - For merges into `main`, use plain `git merge` so the user's identity applies. `git merge` has no `--trailer`, so pass the trailer as a second `-m`, which git adds as its own paragraph.
 - Release tags are created with the user's identity.
 
@@ -155,7 +171,8 @@ The user and Claude share the work this way:
 - Never push on your own. When done, show the push command and wait:
 
 ```sh
-git push origin main dev feat/photo-search
+git push origin dev feat/photo-search
+git push origin main       # only after a sprint release or hotfix
 git push origin 26.12.06   # if a tag was created
 ```
 
