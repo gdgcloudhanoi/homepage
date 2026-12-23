@@ -1,25 +1,20 @@
 import type { NextConfig } from "next";
-import createMDX from "@next/mdx";
-import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "firebasestorage.googleapis.com",
-        pathname: "/v0/b/gdg-cloud-hanoi.firebasestorage.app/o/**",
-      },
-    ],
+  /* config options here */
+  experimental: {
+    agentFeedback: true,
   },
-  allowedDevOrigins: ['192.168.2.48'],
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
 };
 
-const withNextIntl = createNextIntlPlugin();
-
-// Plugin names as strings: Turbopack can't take plugin functions.
-const withMDX = createMDX({
-  options: { remarkPlugins: ["remark-gfm"] },
-});
-
-export default withNextIntl(withMDX(nextConfig));
+export default nextConfig;
