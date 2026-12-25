@@ -140,8 +140,8 @@ export const photos: readonly Photo[] = [
     height: 1440,
     capturedAt: "2026-10-31T15:26+07:00",
     alt: {
-      vi: "Bốn người đứng trên sân khấu, cầm quà, trước màn hình DevFest Cloud Hanoi",
-      en: "Four people standing on stage with gifts in front of the DevFest Cloud Hanoi screen",
+      vi: "Bốn người đứng trên sân khấu, ba người cầm quà, trước màn hình DevFest Cloud Hanoi",
+      en: "Four people standing on stage, three of them holding gifts, in front of the DevFest Cloud Hanoi screen",
     },
   },
   {
