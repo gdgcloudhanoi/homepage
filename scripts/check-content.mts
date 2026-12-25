@@ -1,0 +1,83 @@
+// Checks the static content against the files it points to. Run with `pnpm check:content`.
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { evaluate } from "@mdx-js/mdx";
+import * as runtime from "react/jsx-runtime";
+
+import { bwaiCloud2025 } from "../content/bwai-cloud-2025.ts";
+import { devfestCloud2024 } from "../content/devfest-cloud-2024.ts";
+import { devfestCloud2026 } from "../content/devfest-cloud-2026.ts";
+import * as siteContent from "../content/site.ts";
+import { type PostMeta, postMetaSchema } from "../lib/blog-schema.ts";
+import { photos } from "../lib/photos.ts";
+
+const root = path.resolve(import.meta.dirname, "..");
+const read = (file: string) => readFileSync(path.join(root, file));
+
+// Width and height from the WebP header (lossy, lossless and extended files).
+function webpInfo(file: Buffer) {
+  assert.equal(file.toString("latin1", 8, 12), "WEBP");
+  const chunk = file.toString("latin1", 12, 16);
+  if (chunk === "VP8X") {
+    return { width: file.readUIntLE(24, 3) + 1, height: file.readUIntLE(27, 3) + 1, flags: file[20] };
+  }
+  if (chunk === "VP8L") {
+    const bits = file.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1, flags: 0 };
+  }
+  return { width: file.readUInt16LE(26) & 0x3fff, height: file.readUInt16LE(28) & 0x3fff, flags: 0 };
+}
+
+// Photos: 20 entries and 20 files, one to one, with the declared size and no EXIF or XMP.
+assert.equal(photos.length, 20);
+assert.equal(new Set(photos.map((photo) => photo.id)).size, 20);
+assert.deepEqual(
+  readdirSync(path.join(root, "public/photos")).filter((name) => !name.startsWith(".")).sort(),
+  photos.map((photo) => `${photo.id}.webp`).sort(),
+);
+for (const photo of photos) {
+  assert.equal(photo.src, `/photos/${photo.id}.webp`);
+  const { width, height, flags } = webpInfo(read(`public${photo.src}`));
+  assert.deepEqual([width, height], [photo.width, photo.height], photo.id);
+  assert.equal(flags & 0b1100, 0, `${photo.id} carries EXIF or XMP`);
+  assert.ok(!Number.isNaN(Date.parse(photo.capturedAt)), photo.id);
+  assert.ok(photo.alt.vi && photo.alt.en, photo.id);
+}
+
+// Messages: the same keys in both languages.
+function keys(value: unknown, prefix = ""): string[] {
+  if (typeof value !== "object" || value === null) return [prefix];
+  return Object.entries(value).flatMap(([key, child]) => keys(child, `${prefix}.${key}`));
+}
+const [vi, en] = ["vi", "en"].map((locale) => keys(JSON.parse(read(`messages/${locale}.json`).toString())).sort());
+assert.deepEqual(vi, en, "messages/vi.json and messages/en.json have different keys");
+
+// Every local file named by a content module exists.
+function files(value: unknown): string[] {
+  if (typeof value === "string") return /^\/.+\.(png|jpe?g|webp|svg)$/.test(value) ? [value] : [];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.values(value).flatMap(files);
+}
+const referenced = files([siteContent, bwaiCloud2025, devfestCloud2024, devfestCloud2026]);
+for (const file of referenced) {
+  // /opengraph-image.jpg is served from app/, the rest from public/.
+  const onDisk = file === siteContent.site.ogImage ? `app${file}` : `public${file}`;
+  assert.ok(existsSync(path.join(root, onDisk)), `missing ${onDisk}`);
+}
+
+// Posts compile, their metadata is valid and translations point at each other.
+const metas = new Map<string, PostMeta>();
+for (const name of readdirSync(path.join(root, "posts"))) {
+  const post = await evaluate(read(`posts/${name}`).toString(), runtime);
+  metas.set(path.basename(name, ".mdx"), postMetaSchema.parse(post.metadata));
+}
+for (const [slug, meta] of metas) {
+  assert.ok(read("lib/blog.ts").includes(`toPost("${slug}"`), `${slug} is not listed in lib/blog.ts`);
+  if (!meta.translation) continue;
+  const other = metas.get(meta.translation);
+  assert.equal(other?.translation, slug, `${slug}: translation does not point back`);
+  assert.notEqual(other?.lang, meta.lang, `${slug}: translation has the same language`);
+}
+
+console.log(`ok: ${photos.length} photos, ${vi.length} message keys, ${referenced.length} files, ${metas.size} posts`);
