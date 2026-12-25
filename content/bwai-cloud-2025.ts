@@ -29,7 +29,7 @@ export const bwaiCloud2025 = {
     alt: `Feature ${i + 1}`,
   })),
   recapVideo: {
-    // DASH manifest in the old site's Storage bucket.
+    // DASH manifest in the old site's Storage bucket. The bucket denies public reads (403 on 2026-12-25).
     src: "https://storage.googleapis.com/gdg-cloud-hanoi/videos/recap/manifest.mpd",
     poster: "/bwai-cloud-2025/preview.jpg",
     alt: "Recap video",
@@ -52,7 +52,7 @@ export const bwaiCloud2025 = {
   },
   faq: {
     creditVideo: {
-      // HLS playlist in the old site's Storage bucket.
+      // HLS playlist in the old site's Storage bucket. Also 403 for the public.
       src: "https://storage.googleapis.com/gdg-cloud-hanoi/videos/how-to-get-gcp-credit-bwaic-2025/playlist.m3u8",
       poster: "/bwai-cloud-2025/preview.jpg",
     },
