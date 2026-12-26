@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FaqAnswer } from "@/components/faq-answer";
-import { PendingLink } from "@/components/pending-link";
 import {
   Accordion,
   AccordionContent,
@@ -49,7 +48,7 @@ const gallery = event.carousel.map((src, index) => ({ src, alt: photoAlts[index]
 export default function Page() {
   return (
     <>
-      <NoticeBar label={event.notice.label} href={event.notice.href} linkComponent={PendingLink} />
+      <NoticeBar label={event.notice.label} href={event.notice.href} linkComponent={Link} />
 
       <Section className="grid items-center gap-8 border-t-0 py-16 md:grid-cols-[1fr_auto] lg:py-24">
         <div className="min-w-0">
@@ -71,13 +70,13 @@ export default function Page() {
               <CheckRow key={fact} description={fact} className="py-1" />
             ))}
           </ul>
-          <PendingLink
+          <Link
             href={recap.href}
             // cn, so these replace the button's one-line defaults and the label can wrap.
             className={cn(buttonVariants(), "mt-8 h-auto min-h-9 max-w-full text-center whitespace-normal")}
           >
             {recap.label}
-          </PendingLink>
+          </Link>
         </div>
         {/* In px, so enlarged text does not enlarge the picture and squeeze the text column. */}
         <div className="hidden p-[32px] md:block lg:p-[48px]">

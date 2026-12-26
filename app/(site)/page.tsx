@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { BlogList } from "@/components/blog-list";
 import { FaqAnswer } from "@/components/faq-answer";
 import { PendingLink } from "@/components/pending-link";
+import { TileImage } from "@/components/tile-image";
 import {
   Accordion,
   AccordionContent,
@@ -41,7 +41,7 @@ const mosaicPhotos = photos.map(({ id, src, width, height, alt }) => ({
 export default function Home() {
   return (
     <>
-      <NoticeBar label={notice.label} href={notice.href} linkComponent={PendingLink} />
+      <NoticeBar label={notice.label} href={notice.href} linkComponent={Link} />
 
       <Section className="border-t-0 py-16 lg:py-24">
         <Badge>{hero.badge}</Badge>
@@ -63,8 +63,8 @@ export default function Home() {
       <PhotoMosaic
         photos={mosaicPhotos}
         eager={1}
-        linkComponent={PendingLink}
-        renderImage={({ alt, ...image }) => <Image {...image} alt={alt} fill />}
+        linkComponent={Link}
+        renderImage={(image, { id }) => <TileImage {...image} photoId={id} />}
       />
 
       <StatGroup>
