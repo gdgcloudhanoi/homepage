@@ -651,15 +651,16 @@ describe("the limits", () => {
     expect([await count(), await count(), await count()]).toEqual([true, true, false]);
   });
 
-  it("hold after many attempts at the same moment", async () => {
+  it("hold for many attempts at the same moment, also over an old count", async () => {
     const limit = { scope: "registration.test", max: 10, window: 60_000 };
-    const count = () => countAttempt(limit, "x");
-    // Those who open the window together overwrite each other's first count: accepted in section 6
-    // of the backend's docs/DATA.md.
-    await Promise.all(Array.from({ length: 40 }, count));
-    const later = await Promise.all(Array.from({ length: 40 }, count));
-    expect(later.filter(Boolean).length).toBeLessThan(limit.max);
-    expect(await count()).toBe(false);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2030-01-01T00:00:00Z") });
+    const burst = async () => {
+      const allowed = await Promise.all(Array.from({ length: 40 }, () => countAttempt(limit, "x")));
+      return allowed.filter(Boolean).length;
+    };
+    expect(await burst()).toBe(limit.max);
+    vi.setSystemTime(new Date("2030-01-01T00:01:00Z"));
+    expect(await burst()).toBe(limit.max);
   });
 
   it("count again after losing to another attempt", async () => {

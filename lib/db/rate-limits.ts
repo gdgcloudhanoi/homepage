@@ -34,8 +34,10 @@ export const countAttempt = ({ scope, max, window }: RateLimit, key: string): Pr
           { returnDocument: "after", projection: { _id: 0, count: 1 } },
         );
         if (counted) return counted.count <= max;
+        // Only over an expired count: of several first attempts at once, one starts the count, and
+        // the others are refused as a duplicate and add to it.
         await limits.updateOne(
-          { _id },
+          { _id, expiresAt: { $lte: new Date(now) } },
           { $set: { scope, count: 1, expiresAt: new Date(now + window) } },
           { upsert: true },
         );
