@@ -1,0 +1,140 @@
+{
+  "warning": "TEST ONLY. The private keys are the published examples of RFC 8032 section 7.1 (TEST 1 and TEST 2). Never accept them outside tests.",
+  "format": "T1",
+  "eventId": "devfest-cloud-2026",
+  "keys": {
+    "accepted": {
+      "test1": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+    }
+  },
+  "testPrivateKeys": {
+    "test1": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+    "test2": "TM0Imyj_ltqdtsNG7BFOD1uKMZ81q6Yk2oz27U-4pvs"
+  },
+  "valid": [
+    {
+      "name": "typical ticket",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "ticket": {
+        "keyId": "test1",
+        "eventId": "devfest-cloud-2026",
+        "registrationId": "7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01"
+      }
+    },
+    {
+      "name": "longest event id",
+      "text": "T1.test1.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.OlE0RzAMyT87v573sfps4BSVghMiJnSYuIWBbkiizskfD3KAKiuRIR64mzYpeJfWGzchWdkrJUPdQ_5op03VAA",
+      "eventId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ticket": {
+        "keyId": "test1",
+        "eventId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "registrationId": "7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "registration id changed after signing",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c02.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "bad_signature"
+    },
+    {
+      "name": "event id changed after signing",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.0c63vOKN_lOJ3R7rhDma8G4bDwIInNFezAfqErmT5MobIDX2AHtEtdTRxxYG4nwGPJrux9faMWXpYPmhhrxcAA",
+      "eventId": "devfest-cloud-2026",
+      "problem": "bad_signature"
+    },
+    {
+      "name": "one character of the signature changed",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1ZAvTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "bad_signature"
+    },
+    {
+      "name": "signed by another key under a known key id",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.89uK8vdWgFsfcCoSmf80_CB7mz_R92JGHMYiRrhp0gNqxRaN0qxABxJrBIWqbc_xDb12LzHgjRI2pMbNmhMgBA",
+      "eventId": "devfest-cloud-2026",
+      "problem": "bad_signature"
+    },
+    {
+      "name": "signed by a key that is not accepted",
+      "text": "T1.test2.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.jK9h2RaL2Z6-QsZZx2sqWYT4FGH2SdoaePDAyBQlxShd-Nhr2TTHcHoS7PYoMBPQ4miOXYXoSYCEs8heZUAHAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "unknown_key"
+    },
+    {
+      "name": "key id named like an object property",
+      "text": "T1.tostring.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "unknown_key"
+    },
+    {
+      "name": "genuine ticket of another event",
+      "text": "T1.test1.bwai-cloud-2025.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.0c63vOKN_lOJ3R7rhDma8G4bDwIInNFezAfqErmT5MobIDX2AHtEtdTRxxYG4nwGPJrux9faMWXpYPmhhrxcAA",
+      "eventId": "devfest-cloud-2026",
+      "problem": "wrong_event"
+    },
+    {
+      "name": "a later format",
+      "text": "T2.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "unsupported_version"
+    },
+    {
+      "name": "ticket of the old site: base64url JSON that signs the email only",
+      "text": "eyJlbWFpbCI6ImF0dGVuZGVlQGV4YW1wbGUuY29tIiwic2lnbmF0dXJlIjoiU3NXRFpUREZiNmpDQ2NEa3R1MlQtYkVkM1FBanM5Rm9iQXl5ZXI5UG9Ldkl3Q3UwdTAtZEgwcjE0dnByX2N0bEtoSE95anlyOHFLV2dEcFlENmhYQVEifQ",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "not a ticket",
+      "text": "https://gdgcloudhanoi.dev/s/hello",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "signature cut short",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXA",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "signature missing",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "non-canonical last character of the signature",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAx",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "registration id in upper case",
+      "text": "T1.test1.devfest-cloud-2026.7D8F0C52-4B1E-4C3A-9A57-2F6F0E6B1C01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "space at the end",
+      "text": "T1.test1.devfest-cloud-2026.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw ",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    },
+    {
+      "name": "too long",
+      "text": "T1.test1.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.7d8f0c52-4b1e-4c3a-9a57-2f6f0e6b1c01.M_I_f1jWqo2ukPttTSYEf2n1DZl_SD8tH03v7pZciHtv1Z6vTYPb1Yc0NK_FI2mcLToW46pmpmDaYZPDmcaXAw",
+      "eventId": "devfest-cloud-2026",
+      "problem": "malformed"
+    }
+  ]
+}

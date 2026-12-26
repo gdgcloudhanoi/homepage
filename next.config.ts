@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // The registration form is a few kilobytes, and nothing else is sent to a Server Action.
+    serverActions: { bodySizeLimit: "64kb" },
   },
+  // In development Next prints the arguments of Server Actions, which are what people typed into a
+  // form, and the address of every request, which can hold a ticket.
+  logging: { serverFunctions: false, incomingRequests: { ignore: [/[?&]ticket=/] } },
   cacheComponents: true,
   partialPrefetching: true,
   images: {

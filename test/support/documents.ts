@@ -119,3 +119,45 @@ export const links = [
   { _id: "elsewhere", url: "//evil.example", code: 307, clicks: 0 },
   { _id: "script", url: "javascript:alert(1)", code: 307, clicks: 0 },
 ];
+
+export const OPEN_EVENT = "test-open-2099";
+
+export const event = (_id: string) => ({
+  _id,
+  name: "Sự kiện thử",
+  registrationCount: 0,
+  createdAt: new Date("2026-01-01"),
+  updatedAt: new Date("2026-01-01"),
+});
+
+/** A form as a browser sends it. `null` leaves a field out. */
+export function registrationForm(
+  change: Record<string, string | string[] | null> = {},
+  eventId = OPEN_EVENT,
+): FormData {
+  const form = new FormData();
+  const fields: Record<string, string | string[] | null> = {
+    eventId,
+    name: "Người Bí Mật",
+    email: "Private.Person@Example.com ",
+    phone: "0912 345 678",
+    birthYear: "2001",
+    company: "Công ty Kín",
+    title: "",
+    linkedin: "linkedin.com/in/private-person",
+    gender: "unspecified",
+    role: "student",
+    level: "new",
+    topics: ["agents", "rag"],
+    laptop: "on",
+    question: "Dòng một\r\nDòng <b>hai</b>",
+    terms: "on",
+    website: "",
+    ...change,
+  };
+  for (const [name, value] of Object.entries(fields)) {
+    if (value === null) continue;
+    for (const one of [value].flat()) form.append(name, one);
+  }
+  return form;
+}

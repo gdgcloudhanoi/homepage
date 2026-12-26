@@ -37,6 +37,9 @@ yarn-error.log*
 # photo files made by pnpm dev:album
 /.media/
 
+# mails taken by pnpm dev:mailbox
+/.mail/
+
 # vercel
 .vercel
 

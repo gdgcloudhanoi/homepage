@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { closeDatabase, clientOptions, collection } from "@/lib/db/client";
 import { operations } from "@/lib/db/collections";
 import { isDatabaseConfigured } from "@/lib/db/config";
+import { guarded } from "@/lib/db/errors";
 import { countAlbum, isShown } from "@/lib/db/photos";
 
 import { admin, fill, sharedClient } from "./support/database";
@@ -63,6 +64,8 @@ describe("the boundary of the database", () => {
       "lib/db/client.ts",
       "lib/db/collections.ts",
       "lib/db/photos.ts",
+      "lib/db/registrations.ts",
+      "lib/db/transaction.ts",
       "scripts/dev-album.mts",
     ]);
     expect(matching(/\.collection\(|\.db\(/)).toEqual([
@@ -121,6 +124,15 @@ describe("the connection", () => {
     expect(message).toMatch(/^photo check failed: ./);
     expect(message).not.toMatch(/hun|localhost/);
     expect(cause).toBeUndefined();
+  });
+
+  it("fails without telling the values of a document", async () => {
+    const refused = () => {
+      throw new Error('E11000 index: x dup key: { name: "Bí\nMật" } for a@example.com');
+    };
+    await expect(guarded("test", async () => refused())).rejects.toThrow(
+      /^test failed: Error E11000 index: x dup key$/,
+    );
   });
 
   it("is never opened by a build", async () => {

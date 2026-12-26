@@ -1,6 +1,7 @@
 // Copied from the old /events/devfest-cloud-2026 page. Vietnamese only.
 // The event is over: wording that invited people to register now says registration is closed.
-// The registration form and ticket copy belong to the registration work and are not here.
+// What changes with the registration is in `registration` at the end.
+import type { RegistrationStatus } from "./registration";
 import type { Faq, ImageAsset, Link, Stat } from "./types";
 
 export type AgendaItem = {
@@ -11,22 +12,35 @@ export type AgendaItem = {
   speaker?: { name: string; role?: string };
 };
 
+/** What the page says while people cannot register yet, can, or no longer can. */
+export type RegistrationWording = {
+  badge: string;
+  /** Beside the badge. */
+  note?: string;
+  /** The label of the link to the form. */
+  cta?: string;
+  /** Above the form, or in its place. */
+  text: string;
+  /** The end of the description for search engines. */
+  description: string;
+  /** The end of the first answer. */
+  faq: string;
+};
+
 const date = "Thứ Bảy, 31 tháng 10, 2026";
 const time = "13:00 - 17:30";
-const registrationClosedLabel = "Đã đóng đăng ký";
 
 export const devfestCloud2026 = {
   path: "/events/devfest-cloud-2026",
   meta: {
     title: "DevFest Cloud Hanoi 2026",
-    description: "Hội nghị Google Cloud và AI thường niên của GDG Cloud Hanoi. 13:00 - 17:30, Thứ Bảy, 31/10/2026 tại Mövenpick Living West Hanoi. Talk, codelab thực hành và networking. Miễn phí. Đã đóng đăng ký.",
+    description: "Hội nghị Google Cloud và AI thường niên của GDG Cloud Hanoi. 13:00 - 17:30, Thứ Bảy, 31/10/2026 tại Mövenpick Living West Hanoi. Talk, codelab thực hành và networking.",
   },
   notice: {
     label: "Xem lại khoảnh khắc của bạn tại DevFest Cloud Hanoi 2026",
     href: "/photos",
   } satisfies Link,
   hero: {
-    badge: registrationClosedLabel,
     title: "Google DevFest Cloud Hanoi 2026",
     subtitle: "Build, Secure, Scale: Developers and Builders in the Agentic Era.",
     facts: [date, time, "Mövenpick Living West Hanoi"],
@@ -80,17 +94,14 @@ export const devfestCloud2026 = {
   ],
   faqTitle: "Câu hỏi thường gặp",
   faqs: [
-    {"question": "Tham dự sự kiện có mất phí không?", "answer": "Không. Sự kiện hoàn toàn miễn phí, nhưng bạn cần đăng ký trước để được check-in. Đã đóng đăng ký."},
+    {"question": "Tham dự sự kiện có mất phí không?", "answer": "Không. Sự kiện hoàn toàn miễn phí, nhưng bạn cần đăng ký trước để được check-in."},
     {"question": "Sự kiện diễn ra khi nào và ở đâu?", "answer": "Sự kiện diễn ra từ 13:00 đến 17:30, thứ Bảy, 31/10/2026 tại Khách sạn Mövenpick Living West Hanoi, 21 Duy Tân, Cầu Giấy, Hà Nội."},
     {"question": "Tôi không phải lập trình viên, có tham gia được không?", "answer": "Hoàn toàn được. Sự kiện dành cho sinh viên, lập trình viên, kỹ sư Cloud/DevOps, Data/ML và bất kỳ ai quan tâm đến Google Cloud và AI, dù bạn mới bắt đầu hay đã có nhiều kinh nghiệm."},
     {"question": "Tôi có cần mang theo laptop không?", "answer": "Nên mang theo nếu bạn muốn tham gia các phiên codelab thực hành. Hãy sạc đầy pin và chuẩn bị sẵn một tài khoản Google."},
     {"question": "Người tham dự sẽ nhận được gì?", "answer": "Kiến thức và kinh nghiệm thực tế từ các diễn giả, cơ hội kết nối với cộng đồng, cùng những phần quà nhỏ dành cho người tham dự."},
     {"question": "Làm sao để nhận thông tin mới nhất về sự kiện?", "answer": "Theo dõi GDG Cloud Hanoi trên Facebook và LinkedIn, hoặc chọn nhận thông tin cập nhật khi đăng ký. Nếu có thắc mắc khác, hãy gửi email tới hello@gdgcloudhanoi.dev."},
   ] satisfies Faq[],
-  register: {
-    title: "Đăng ký",
-    text: registrationClosedLabel,
-  },
+  registerTitle: "Đăng ký",
   detailsTitle: "Thông tin",
   details: [
     { label: "Ngày", value: date },
@@ -101,4 +112,26 @@ export const devfestCloud2026 = {
     },
   ],
   legal: "DevFest Cloud Hanoi 2026",
+  registration: {
+    upcoming: {
+      badge: "Sắp mở đăng ký",
+      text: "Đăng ký chưa mở. Bạn quay lại sau nhé.",
+      description: "Miễn phí. Sắp mở đăng ký.",
+      faq: "Đăng ký chưa mở.",
+    },
+    open: {
+      badge: "Mới",
+      note: "Đăng ký tham dự miễn phí đã mở",
+      cta: "Đăng ký ngay",
+      text: "Giữ chỗ chỉ trong vài phút. Bạn sẽ nhận được xác nhận ngay khi đăng ký thành công.",
+      description: "Miễn phí, đăng ký ngay.",
+      faq: "Số lượng chỗ có hạn, vì vậy hãy đăng ký sớm.",
+    },
+    closed: {
+      badge: "Đã đóng đăng ký",
+      text: "Đã đóng đăng ký",
+      description: "Miễn phí. Đã đóng đăng ký.",
+      faq: "Đã đóng đăng ký.",
+    },
+  } satisfies Record<RegistrationStatus, RegistrationWording>,
 };

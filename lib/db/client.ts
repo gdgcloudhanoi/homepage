@@ -72,6 +72,24 @@ export function collection<N extends CollectionName>(name: N): AllowedCollection
   ) as unknown as AllowedCollection<N>;
 }
 
+/** For lib/db/transaction.ts. */
+export const startSession = () => getClient().startSession();
+
+/**
+ * Whether the database is on this machine, as the driver reads the address and not as it looks.
+ * False without a usable address.
+ */
+export function isLocalDatabase(): boolean {
+  try {
+    // A client that never connects: the shared one is refused for a moment after an outage.
+    const { hosts, srvHost, proxyHost } = new MongoClient(requireDatabaseUri(), clientOptions).options;
+    const isLocal = ({ host }: { host?: string }) => host === "localhost" || host === "127.0.0.1";
+    return !srvHost && !proxyHost && hosts.length > 0 && hosts.every(isLocal);
+  } catch {
+    return false;
+  }
+}
+
 /** For tests and scripts that have to exit. */
 export async function closeDatabase() {
   const current = shared[key];
