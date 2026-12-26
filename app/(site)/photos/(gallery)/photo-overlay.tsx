@@ -8,6 +8,7 @@ import { useThumbnails } from "@/components/tile-image";
 import { PhotoViewer } from "@/components/ui/photo-viewer";
 import { photosPage, photoTitle } from "@/content/photos";
 import { site } from "@/content/site";
+import { track } from "@/lib/analytics";
 import { findPhoto, type GalleryPhoto, isResizable } from "@/lib/gallery";
 
 import { useAlbum } from "./album";
@@ -60,6 +61,11 @@ export function PhotoOverlay({
     document.title = title;
   }, [title]);
 
+  const shownId = photo?.id;
+  useEffect(() => {
+    if (shownId) track("photo_view", { photo_id: shownId });
+  }, [shownId]);
+
   useEffect(() => {
     closing.current = false;
   }, [isOpen]);
@@ -104,6 +110,8 @@ export function PhotoOverlay({
         history.replaceState({ fromGrid } satisfies EntryState, "", href);
       }}
       onClose={close}
+      onDownload={() => track("photo_download")}
+      onShare={(_, method) => track("photo_share", { method })}
       shareUrl={({ href }) => `${site.url}${href}`}
       labels={{
         position: (index, count) =>

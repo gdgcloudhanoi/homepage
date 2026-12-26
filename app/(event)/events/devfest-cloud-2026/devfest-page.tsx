@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { FaqAnswer } from "@/components/faq-answer";
 import { JsonLd } from "@/components/json-ld";
+import { RegisterLink } from "@/components/registration/register-link";
 import {
   Accordion,
   AccordionContent,
@@ -106,9 +107,7 @@ export function DevfestPage({
             ))}
           </ul>
           {wording.cta ? (
-            <a href="#register" className={ctaClass}>
-              {wording.cta}
-            </a>
+            <RegisterLink className={ctaClass}>{wording.cta}</RegisterLink>
           ) : (
             <Link href={recap.href} className={ctaClass}>
               {recap.label}

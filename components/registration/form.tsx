@@ -9,6 +9,7 @@ import { OptionGroup, OptionMarker } from "@/components/ui/option-marker";
 import { StatusAlert } from "@/components/ui/status-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
+import { track } from "@/lib/analytics";
 import { register } from "@/lib/registration/action";
 import {
   checkRegistration,
@@ -34,6 +35,12 @@ const errorsOf = (state: RegistrationState): RegistrationErrors =>
   state.status === "invalid" ? state.errors : {};
 
 const errorId = (name: RegistrationField) => `registration-${name}-error`;
+
+function trackAnswer(status: RegistrationState["status"], eventId: string) {
+  if (status === "registered") track("sign_up", { method: eventId });
+  else if (status === "invalid" || status === "duplicate") track(`register_${status}`);
+  else track("register_failed");
+}
 
 /** Ties a control to its message. Written out, so that it is also in the HTML of the server. */
 const errorProps = (name: RegistrationField, error?: string) =>
@@ -70,6 +77,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
   }, [answer]);
 
   function show(next: RegistrationState) {
+    trackAnswer(next.status, event.id);
     setAnswer(next);
     setErrors(errorsOf(next));
   }
