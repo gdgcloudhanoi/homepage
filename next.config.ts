@@ -11,8 +11,9 @@ const nextConfig: NextConfig = {
     // The registration form is a few kilobytes, and nothing else is sent to a Server Action.
     serverActions: { bodySizeLimit: "64kb" },
   },
-  // Next prints the arguments of Server Actions in development: what people typed into a form.
-  logging: { serverFunctions: false },
+  // In development Next prints the arguments of Server Actions, which are what people typed into a
+  // form, and the address of every request, which can hold a ticket.
+  logging: { serverFunctions: false, incomingRequests: { ignore: [/[?&]ticket=/] } },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
