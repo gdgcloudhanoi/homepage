@@ -18,12 +18,14 @@ import {
   fitView,
   GAP,
   isDoubleTap,
-  LOAD_AHEAD,
   middle,
+  nearEnd,
+  pageLoader,
   photoKey,
   placeOf,
   REST,
   STEP_ZOOM,
+  SWIPE,
   swipeDirection,
   swipeOffset,
   toStage,
@@ -69,6 +71,11 @@ type ViewerImageProps = {
   ref?: React.Ref<HTMLImageElement>
   onLoad?: React.ReactEventHandler<HTMLImageElement>
   onError?: React.ReactEventHandler<HTMLImageElement>
+}
+
+type ViewerImageState = {
+  /** Whether the photo is zoomed in, so that a sharper file is worth loading. */
+  zoomed: boolean
 }
 
 const number = new Intl.NumberFormat("vi-VN")
@@ -131,8 +138,15 @@ type PhotoViewerProps<Photo extends ViewerPhoto> = {
   onShare?: (photo: Photo, method: ShareMethod) => void
   /** Extra controls before the close button. */
   actions?: (photo: Photo) => React.ReactNode
-  renderImage?: (props: ViewerImageProps, photo: Photo) => React.ReactNode
-  /** Where the focus goes after closing. The default is the tile with `data-photo`. */
+  renderImage?: (
+    props: ViewerImageProps,
+    photo: Photo,
+    state: ViewerImageState
+  ) => React.ReactNode
+  /**
+   * Where the focus goes after closing. The default is the tile with `data-photo`.
+   * An element that is not visible is skipped.
+   */
   returnFocus?: (photo: Photo) => HTMLElement | null | undefined
   labels?: Partial<PhotoViewerLabels>
   className?: string
@@ -155,6 +169,9 @@ type Drag<Photo> = Keyed<{ offset: number; to?: Photo | null }>
 
 const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches
+
+// Large text can't make the buttons of the bar too wide for a small screen.
+const barButton = "w-[min(--spacing(9),13vw)]"
 
 /** Makes everything around the viewer inert, except layers that open above it. */
 function isolate(root: HTMLElement) {
@@ -184,31 +201,66 @@ function isolate(root: HTMLElement) {
   }
 }
 
+const isVisible = (element: Element | null | undefined) =>
+  !!element?.checkVisibility({ visibilityProperty: true })
+
+/**
+ * Focuses the first visible target, once the viewer has gone. Next.js keeps
+ * the pages left behind in the document, hidden, and with them their tiles and
+ * even the viewer. A page may also take a moment to appear.
+ */
+function returnFocusTo(
+  targets: () => (HTMLElement | null | undefined)[],
+  frames = 30
+) {
+  // After the browser restored the scroll position of the page.
+  requestAnimationFrame(() => {
+    const active = document.activeElement
+    // The user has moved on, or another viewer is open. A focused element that was
+    // hidden stays the active one for a moment.
+    if (active !== document.body && isVisible(active)) return
+    const viewers = document.querySelectorAll("[data-slot=photo-viewer]")
+    if ([...viewers].some(isVisible)) return
+
+    const target = targets().find(isVisible)
+    if (target) {
+      target.scrollIntoView({ block: "nearest", behavior: "instant" })
+      target.focus({ preventScroll: true })
+    } else if (frames > 1) returnFocusTo(targets, frames - 1)
+  })
+}
+
 const noSubscription = () => () => {}
+
+/** True in the HTML from the server and until React has taken it over. */
+const useHydrating = () =>
+  React.useSyncExternalStore(
+    noSubscription,
+    () => false,
+    () => true
+  )
 
 /**
  * In the HTML from the server the viewer is part of the page, so a photo opened
  * by its address shows before any JavaScript runs. Opened later, it goes to the
  * end of the body, where no ancestor can clip or cover it.
  */
-function useInline() {
-  const hydrating = React.useSyncExternalStore(
-    noSubscription,
-    () => false,
-    () => true
-  )
-  return React.useState(hydrating)[0]
+function Layer({ children }: { children: React.ReactNode }) {
+  const [inline] = React.useState(useHydrating())
+  return inline ? children : createPortal(children, document.body)
 }
 
 /** A full-screen photo viewer. The app owns the current photo, and its address if any. */
 function PhotoViewer<Photo extends ViewerPhoto>(
   props: PhotoViewerProps<Photo>
 ) {
-  const inline = useInline()
   const place = placeOf(props.photos, props.photoId)
   if (!place) return null
-  const viewer = <Viewer {...props} place={place} />
-  return inline ? viewer : createPortal(viewer, document.body)
+  return (
+    <Layer>
+      <Viewer {...props} place={place} />
+    </Layer>
+  )
 }
 
 function Viewer<Photo extends ViewerPhoto>({
@@ -230,8 +282,11 @@ function Viewer<Photo extends ViewerPhoto>({
 }: PhotoViewerProps<Photo> & { place: Place<Photo> }) {
   const labels = { ...defaultLabels, ...labelOverrides }
   const key = photoKey(photo)
+  const hydrating = useHydrating()
 
   const root = React.useRef<HTMLDivElement>(null)
+  const opener = React.useRef<Element>(null)
+  const scrollLock = React.useRef<HTMLStyleElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
   const strip = React.useRef<HTMLDivElement>(null)
   const pointers = React.useRef(new Map<number, Point>())
@@ -251,11 +306,14 @@ function Viewer<Photo extends ViewerPhoto>({
   // A quick flick ends before React has rendered its last move.
   const dragRef = React.useRef<Drag<Photo> | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const loadingMore = React.useRef(false)
-  // Asked for again while a page was loading.
-  const loadAgain = React.useRef(false)
   const [waiting, setWaiting] = React.useState(false)
   const [retries, setRetries] = React.useState(0)
+  const [loadPage] = React.useState(() =>
+    pageLoader({
+      onLoading: setWaiting,
+      onAgain: () => setRetries((count) => count + 1),
+    })
+  )
 
   // Coming back to a photo starts afresh, not with its old zoom or swipe.
   const [shownKey, setShownKey] = React.useState(key)
@@ -300,71 +358,52 @@ function Viewer<Photo extends ViewerPhoto>({
 
   const moreToLoad = hasMore && !!onLoadMore
 
-  const loadMore = React.useEffectEvent(async () => {
-    if (!moreToLoad) return
-    if (loadingMore.current) {
-      loadAgain.current = true
-      return
-    }
-    const result = onLoadMore?.()
-    if (!(result instanceof Promise)) return
-    loadingMore.current = true
-    loadAgain.current = false
-    setWaiting(true)
-    try {
-      await result
-      if (loadAgain.current) setRetries((count) => count + 1)
-    } catch {
-      // The app reports it. Moving on, or the next button, tries again.
-    } finally {
-      loadingMore.current = false
-      setWaiting(false)
-    }
+  const loadMore = React.useEffectEvent(() => {
+    if (moreToLoad) void loadPage(onLoadMore)
   })
+  const wantsMore = nearEnd({ index, next }, photos.length)
+  const atEnd = !next
   React.useEffect(() => {
-    if (index < photos.length - LOAD_AHEAD) return
-    const timer = setTimeout(() => void loadMore())
+    if (!wantsMore) return
+    const timer = setTimeout(() => loadMore())
     return () => clearTimeout(timer)
-  }, [index, photos.length, hasMore, retries])
+  }, [index, photos.length, hasMore, retries, wantsMore, atEnd])
 
   function goNext() {
     if (next) onNavigate(next)
-    else if (moreToLoad) setRetries(retries + 1)
+    else if (moreToLoad) setRetries((count) => count + 1)
   }
 
   // ---- Focus, background and keyboard ----
 
-  const closing = React.useEffectEvent((opener: Element | null) => {
-    const tile = (photo: Photo) =>
-      document.querySelector<HTMLElement>(
+  const closing = React.useEffectEvent(() => {
+    const tiles = (photo: Photo) =>
+      document.querySelectorAll<HTMLElement>(
         `[data-photo="${CSS.escape(photoKey(photo))}"]`
       )
-    // After the browser restored the scroll position of the page.
-    requestAnimationFrame(() => {
-      const active = document.activeElement
-      if (
-        (active && active !== document.body) ||
-        document.querySelector("[data-slot=photo-viewer]")
-      ) {
-        return
-      }
-      const target =
-        returnFocus?.(photo) ??
-        tile(photo) ??
-        tile(photos[index]) ??
-        (opener instanceof HTMLElement ? opener : null)
-      target?.scrollIntoView({ block: "nearest", behavior: "instant" })
-      target?.focus({ preventScroll: true })
-    })
+    returnFocusTo(() => [
+      returnFocus?.(photo),
+      ...tiles(photo),
+      ...tiles(photos[index]),
+      opener.current instanceof HTMLElement ? opener.current : null,
+    ])
   })
   React.useLayoutEffect(() => {
     if (!root.current) return
-    const opener = document.activeElement
+    const active = document.activeElement
+    // Strict mode runs this twice, and the second time the viewer has the focus.
+    if (active !== root.current) {
+      opener.current = active === document.body ? null : active
+    }
     const release = isolate(root.current)
+    const lock = scrollLock.current
+    if (lock) lock.media = "all"
     root.current.focus({ preventScroll: true })
     return () => {
       release()
-      closing(opener === document.body ? null : opener)
+      // A stylesheet also applies while the page it is in is hidden.
+      if (lock) lock.media = "not all"
+      closing()
     }
   }, [])
 
@@ -449,10 +488,13 @@ function Viewer<Photo extends ViewerPhoto>({
 
   // ---- Touch and mouse: a finger swipes, or pans once zoomed; two fingers pinch ----
 
+  /** The photo a swipe was released to, unless it left the list since. */
+  const landing = (to: Photo) => placeOf(photos, photoKey(to))?.photo
   const finishSettle = React.useEffectEvent(() => {
     if (!drag || drag.key !== key || drag.to === undefined) return
     // The offset stays until `photoId` changes, so the old photo never jumps back.
-    if (drag.to) onNavigate(drag.to)
+    const to = drag.to && landing(drag.to)
+    if (to) onNavigate(to)
     else setDrag(null)
   })
   const stopSettle = React.useEffectEvent(() => setDrag(null))
@@ -484,7 +526,8 @@ function Viewer<Photo extends ViewerPhoto>({
     if (event.pointerType === "mouse" && event.button !== 0) return
     // The next swipe may start while the last one still glides.
     if (settling) {
-      if (drag?.to) onNavigate(drag.to)
+      const to = drag?.to && landing(drag.to)
+      if (to) onNavigate(to)
       setDrag(null)
     }
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -566,6 +609,8 @@ function Viewer<Photo extends ViewerPhoto>({
         setDrag({ key, to, offset: -direction * (box().width + GAP) })
       }
       if (to) return
+      // At the last loaded photo the drag resists, to a third of the way.
+      if (released && !next && offset * 3 <= -SWIPE) goNext()
     }
 
     const pressed = press.current
@@ -622,7 +667,11 @@ function Viewer<Photo extends ViewerPhoto>({
   }
 
   const name = photo.alt || labels.photo
-  const count = hasMore ? (total ?? null) : photos.length
+  const count = hasMore
+    ? total === undefined
+      ? null
+      : Math.max(total, photos.length)
+    : photos.length
   const position =
     photos.length > 1 || hasMore ? labels.position(index + 1, count) : null
   const inGroup =
@@ -646,18 +695,22 @@ function Viewer<Photo extends ViewerPhoto>({
       ref={root}
       data-slot="photo-viewer"
       role="dialog"
-      aria-modal="true"
+      // Without JavaScript the page around it stays in use.
+      aria-modal={!hydrating || undefined}
       aria-label={name}
       tabIndex={-1}
       className={cn(
         // The stage is black in both themes, so its controls use the dark one.
         "dark fixed inset-0 z-50 flex animate-in flex-col bg-ink-deep pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-base text-on-dark duration-200 outline-none fade-in motion-reduce:animate-none",
+        // Without JavaScript nothing can close it, so it becomes a part of the page. Classes
+        // and not a <style>, which a Content-Security-Policy may block.
+        "noscript:relative noscript:z-auto noscript:h-[90svh] noscript:[&_button]:hidden! noscript:[html:has(&)]:overflow-auto! noscript:[html:has(&)]:bg-transparent!",
         className
       )}
     >
       {/* Locks the page's scroll before hydration too. The gutter keeps the page from
           shifting, and is black like the viewer beside it. */}
-      <style>
+      <style ref={scrollLock}>
         {
           "html{overflow:hidden;scrollbar-gutter:stable;background:var(--ink-deep)}"
         }
@@ -666,51 +719,66 @@ function Viewer<Photo extends ViewerPhoto>({
         {labels.announcement(name, position, inGroup)}
       </p>
 
-      <div className="flex h-14 shrink-0 items-center gap-1 px-2 sm:px-4 [@media(max-height:30rem)]:h-11">
-        <p className="line-clamp-2 min-w-0 flex-1 px-2 text-caption leading-snug wrap-break-word text-on-dark-mute">
+      <div className="flex min-h-14 shrink-0 flex-wrap content-center items-center gap-x-1 px-2 py-1 sm:px-4 [@media(max-height:30rem)]:min-h-11">
+        <p className="line-clamp-2 min-w-0 flex-[1_1_6rem] px-2 text-caption leading-snug wrap-break-word text-on-dark-mute empty:hidden">
           {[position, photo.caption].filter(Boolean).join(" · ")}
         </p>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={zoomed ? labels.zoomOut : labels.zoomIn}
-          title={zoomed ? labels.zoomOut : labels.zoomIn}
-          onClick={() => toggleZoom({ x: 0, y: 0 })}
-        >
-          {zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
-        </Button>
-        {photo.downloadUrl ? (
-          <a
-            href={photo.downloadUrl}
-            download
-            className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
-            {...downloadProps}
-          />
-        ) : (
-          onDownload && (
-            <Button variant="ghost" size="icon-lg" {...downloadProps} />
-          )
-        )}
-        {shareUrl && (
-          <ShareButton
-            // A menu left open would share the previous photo's feedback.
-            key={key}
-            url={shareUrl(photo)}
-            title={name}
-            label={labels.share}
-            onShare={onShare && ((method) => onShare(photo, method))}
-          />
-        )}
-        {actions?.(photo)}
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={labels.close}
-          title={labels.close}
-          onClick={onClose}
-        >
-          <XIcon />
-        </Button>
+        {/* With large text on a small screen, the controls take a row of their own. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className={barButton}
+            aria-label={zoomed ? labels.zoomOut : labels.zoomIn}
+            title={zoomed ? labels.zoomOut : labels.zoomIn}
+            onClick={() => toggleZoom({ x: 0, y: 0 })}
+          >
+            {zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
+          </Button>
+          {photo.downloadUrl ? (
+            <a
+              href={photo.downloadUrl}
+              download
+              className={buttonVariants({
+                variant: "ghost",
+                size: "icon-lg",
+                className: barButton,
+              })}
+              {...downloadProps}
+            />
+          ) : (
+            onDownload && (
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                className={barButton}
+                {...downloadProps}
+              />
+            )
+          )}
+          {shareUrl && (
+            <ShareButton
+              // A menu left open would share the previous photo's feedback.
+              key={key}
+              url={shareUrl(photo)}
+              title={name}
+              label={labels.share}
+              className={barButton}
+              onShare={onShare && ((method) => onShare(photo, method))}
+            />
+          )}
+          {actions?.(photo)}
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className={barButton}
+            aria-label={labels.close}
+            title={labels.close}
+            onClick={onClose}
+          >
+            <XIcon />
+          </Button>
+        </div>
       </div>
 
       {/* Stage and strip share a box of fixed height, so the arrows stay put with or without a strip. */}
@@ -719,7 +787,7 @@ function Viewer<Photo extends ViewerPhoto>({
           ref={stage}
           data-slot="photo-viewer-stage"
           className={cn(
-            "relative min-h-0 flex-1 touch-none overflow-hidden select-none",
+            "relative min-h-0 flex-1 touch-none overflow-hidden select-none noscript:touch-auto noscript:cursor-auto",
             zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
           )}
           onPointerDown={onPointerDown}
@@ -793,7 +861,7 @@ function Viewer<Photo extends ViewerPhoto>({
             data-slot="photo-viewer-strip"
             role="group"
             aria-label={labels.group(group.length)}
-            className="shrink-0 overflow-x-auto overscroll-x-contain pb-[env(safe-area-inset-bottom)] [scrollbar-width:none]"
+            className="shrink-0 overflow-x-auto overscroll-x-contain pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] noscript:hidden"
           >
             {/* w-max + mx-auto: centred while it fits, scrolls once it doesn't. */}
             <div className="mx-auto flex w-max gap-1.5 p-2 sm:gap-2 sm:p-3 [@media(max-height:30rem)]:p-1.5">
@@ -806,8 +874,17 @@ function Viewer<Photo extends ViewerPhoto>({
                     aria-current={current}
                     aria-label={labels.groupItem(i + 1, group.length)}
                     onClick={() => onNavigate(item)}
+                    // Tab leaves a thumbnail half outside the strip. A press must not move
+                    // it away from the pointer.
+                    onFocus={({ currentTarget }) => {
+                      if (!currentTarget.matches(":focus-visible")) return
+                      currentTarget.scrollIntoView({
+                        block: "nearest",
+                        inline: "nearest",
+                      })
+                    }}
                     className={cn(
-                      "relative size-12 shrink-0 overflow-hidden bg-surface-dark ring-on-dark transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:size-14 [@media(max-height:30rem)]:size-10",
+                      "relative size-12 shrink-0 overflow-hidden bg-surface-dark ring-on-dark transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:size-14 [@media(max-height:30rem)]:size-[min(2.5rem,15vh)]",
                       current
                         ? "ring-2"
                         : "opacity-50 hover:opacity-100 focus-visible:opacity-100"
@@ -823,7 +900,8 @@ function Viewer<Photo extends ViewerPhoto>({
                         draggable: false,
                         className: "absolute inset-0 size-full object-cover",
                       },
-                      item
+                      item,
+                      { zoomed: false }
                     )}
                   </button>
                 )
@@ -886,7 +964,7 @@ function Slide<Photo extends ViewerPhoto>({
   slot: number
   view: View
   animate: boolean
-  renderImage: (props: ViewerImageProps, photo: Photo) => React.ReactNode
+  renderImage: NonNullable<PhotoViewerProps<Photo>["renderImage"]>
   labels: PhotoViewerLabels
   onSize: (size: Size) => void
   onRetry: () => void
@@ -914,7 +992,7 @@ function Slide<Photo extends ViewerPhoto>({
       data-slot="photo-viewer-slide"
       aria-hidden={!current || undefined}
       inert={!current}
-      className="absolute inset-0"
+      className={cn("absolute inset-0", !current && "noscript:hidden")}
       style={
         slot
           ? {
@@ -927,7 +1005,7 @@ function Slide<Photo extends ViewerPhoto>({
       {current && status === "loading" && !photo.thumbnail && (
         <Spinner
           aria-label={labels.loading}
-          className="absolute inset-0 m-auto size-6 text-on-dark-mute motion-reduce:animate-none"
+          className="absolute inset-0 m-auto size-6 text-on-dark-mute motion-reduce:animate-none noscript:hidden"
         />
       )}
       <div
@@ -974,10 +1052,11 @@ function Slide<Photo extends ViewerPhoto>({
                 "absolute inset-0 size-full object-contain transition-opacity duration-300 motion-reduce:transition-none",
                 (status === "failed" ||
                   (status === "loading" && photo.thumbnail)) &&
-                  "opacity-0"
+                  "opacity-0 noscript:opacity-100"
               ),
             },
-            photo
+            photo,
+            { zoomed: view.scale > 1 }
           )}
         </React.Fragment>
       </div>
@@ -1009,5 +1088,6 @@ export {
   type PhotoViewerLabels,
   type PhotoViewerProps,
   type ViewerImageProps,
+  type ViewerImageState,
   type ViewerPhoto,
 }
