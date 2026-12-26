@@ -24,13 +24,32 @@ export const clientOptions = {
 // On globalThis: proxy.ts is a bundle of its own, and a dev reload runs this module again. Both
 // have to find the client of this process instead of opening another.
 const key = Symbol.for("gdgcloudhanoi.homepage.mongodb");
-const shared = globalThis as { [key]?: { uri: string; client: MongoClient } };
+const outageKey = Symbol.for("gdgcloudhanoi.homepage.mongodb.outage");
+const shared = globalThis as {
+  [key]?: { uri: string; client: MongoClient };
+  [outageKey]?: { uri: string; until: number };
+};
+
+// Finding out that the database cannot be reached takes five seconds, and one page can need it
+// twice: in proxy.ts and to render. So after that, queries fail at once for a moment.
+const OUTAGE_PAUSE = 3_000;
+
+/** Remembers that the database could not be reached. For lib/db/errors.ts. */
+export function noteFailure(error: unknown) {
+  const { name } = error as { name?: string };
+  if (name !== "MongoServerSelectionError" && name !== "MongoNetworkTimeoutError") return;
+  shared[outageKey] = { uri: requireDatabaseUri(), until: Date.now() + OUTAGE_PAUSE };
+}
 
 function getClient() {
   if (process.env.NEXT_PHASE === "phase-production-build") {
     throw new Error("the database must not be used while building");
   }
   const uri = requireDatabaseUri();
+  const outage = shared[outageKey];
+  if (outage?.uri === uri && Date.now() < outage.until) {
+    throw new Error("the database could not be reached a moment ago");
+  }
   const current = shared[key];
   if (current?.uri === uri) return current.client;
   void current?.client.close();
@@ -57,5 +76,6 @@ export function collection<N extends CollectionName>(name: N): AllowedCollection
 export async function closeDatabase() {
   const current = shared[key];
   delete shared[key];
+  delete shared[outageKey];
   await current?.client.close();
 }

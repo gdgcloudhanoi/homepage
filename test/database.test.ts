@@ -155,13 +155,22 @@ describe("the connection", () => {
       `mongodb://127.0.0.1:${port}/${new URL(uri).pathname.slice(1)}?directConnection=true&retryWrites=false`,
     );
     try {
+      const back = () =>
+        vi.waitFor(async () => expect(await isShown(photoId(1))).toBe(true), {
+          timeout: 6_000,
+          interval: 100,
+        });
       await expect(isShown(photoId(1))).rejects.toThrow("photo check failed");
       const second = await start(port);
-      expect(await isShown(photoId(1))).toBe(true);
+      // Without asking the database again so soon, and without a wait.
+      const before = performance.now();
+      await expect(isShown(photoId(1))).rejects.toThrow("could not be reached a moment ago");
+      expect(performance.now() - before).toBeLessThan(500);
+      await back();
       await stop(second);
       await expect(isShown(photoId(1))).rejects.toThrow("photo check failed");
       const third = await start(port);
-      expect(await isShown(photoId(1))).toBe(true);
+      await back();
       await stop(third);
     } finally {
       clientOptions.serverSelectionTimeoutMS = before;

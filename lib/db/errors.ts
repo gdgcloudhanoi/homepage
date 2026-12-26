@@ -1,3 +1,5 @@
+import { noteFailure } from "./client";
+
 /** The database could not answer. The message is safe to log, and there is no `cause`. */
 export class DatabaseError extends Error {
   override name = "DatabaseError";
@@ -14,6 +16,7 @@ export async function guarded<T>(operation: string, work: () => Promise<T>): Pro
   try {
     return await work();
   } catch (error) {
+    noteFailure(error);
     const { name, message, code } = error as { name?: string; message?: string; code?: unknown };
     const reason = [name, code, redact(message ?? "")].filter(Boolean).join(" ");
     throw new DatabaseError(`${operation} failed: ${reason}`);
