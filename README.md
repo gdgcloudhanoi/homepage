@@ -67,6 +67,17 @@ To try a production build with it, set `MEDIA_DIR_IN_PRODUCTION=true` for `pnpm 
 - **Logs** hold no names, addresses, emails or tickets. Watch for `[registration]`, `[mail]` and `[ticket]`.
 - **Tickets:** `lib/tickets/ticket.ts` is a copy of the backend's file; change it there first. `docs/TICKET.md` there is the format, and how to change the key. While tickets of the older key are in use, put its public half in `TICKET_PUBLIC_KEY` here: opening such a ticket then gives a new one.
 
+- **Two copies of an event page:** `page.tsx` is prerendered and shows the event with registration closed. `live/page.tsx` is rendered for each request. `proxy.ts` answers with the live one from the moment the event has a window until it closes, for every address with `?ticket=`, and for every form. So the page follows the clock without a deployment.
+- **The ticket page** is `/events/<id>?ticket=<ticket>`, also after the event. The server checks the signature. The response has `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`. Analytics must never get that address, and neither may the request logs in front of the site.
+
+### Opening registration for a new event
+
+1. The event has to be in the database. Its id there is its id here and in the tickets.
+2. Add it to `content/registration.ts`: the instants it opens and closes, what the ticket and the mail say, and two pictures for the mail at public https addresses.
+3. Make `app/(event)/events/<id>/page.tsx` and `live/page.tsx` like those of `devfest-cloud-2026`: one component for both, with the wording for each status in the content of the event. The section with the form has `id="register"`. Its parts are in `components/registration/`: `<Registration>` is the form and `<TicketSection>` the ticket.
+4. Run `pnpm check:content`, and try it as below. The production configuration is in the last section.
+5. Deploy before the opening. To change the hours or to close early, change the window and deploy again.
+
 ### Trying it on your machine
 
 With the database of the section above:
