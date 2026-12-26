@@ -126,7 +126,8 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden"
+      // Without JavaScript nothing moves the strip: it scrolls by itself.
+      className="overflow-hidden noscript:snap-x noscript:snap-mandatory noscript:overflow-x-auto"
       data-slot="carousel-content"
     >
       <div
@@ -143,7 +144,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={cn("min-w-0 shrink-0 grow-0 basis-full", className)}
+      className={cn("min-w-0 shrink-0 grow-0 basis-full noscript:snap-start", className)}
       {...props}
     />
   )
@@ -151,7 +152,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 // Opaque in dark mode too, because the buttons sit on photos.
 const navClassName =
-  "absolute inset-y-0 my-auto touch-manipulation rounded-full focus-visible:ring-offset-0 data-disabled:cursor-default data-disabled:text-ash dark:bg-background dark:hover:bg-muted dark:data-disabled:hover:bg-background"
+  "absolute inset-y-0 my-auto touch-manipulation rounded-full focus-visible:ring-offset-0 data-disabled:cursor-default data-disabled:text-ash noscript:hidden dark:bg-background dark:hover:bg-muted dark:data-disabled:hover:bg-background"
 
 function CarouselPrevious({
   className,

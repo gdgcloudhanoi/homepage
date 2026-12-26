@@ -8,13 +8,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
-// Without JavaScript the buttons do nothing: hide them and let the strip scroll by itself.
-const noScriptStyle = `
-[data-gallery] [data-slot="carousel-content"] { overflow-x: auto; scroll-snap-type: x mandatory; }
-[data-gallery] [data-slot="carousel-item"] { scroll-snap-align: start; }
-[data-gallery] [data-slot^="carousel-previous"], [data-gallery] [data-slot^="carousel-next"] { display: none; }
-`;
-
 export function Gallery({
   label,
   photos,
@@ -23,10 +16,7 @@ export function Gallery({
   photos: readonly { src: string; alt: string }[];
 }) {
   return (
-    <div data-gallery className="border-t border-border">
-      <noscript>
-        <style>{noScriptStyle}</style>
-      </noscript>
+    <div className="border-t border-border">
       <Carousel opts={{ loop: true }} aria-label={label}>
         <CarouselContent>
           {photos.map(({ src, alt }, index) => (

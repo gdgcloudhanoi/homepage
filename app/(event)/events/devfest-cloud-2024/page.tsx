@@ -110,8 +110,7 @@ export default async function Page() {
         <p className="max-w-2xl text-body">{about.text}</p>
       </Section>
 
-      {/* Four in a row, fewer when the reader enlarges the text. */}
-      <StatGroup className="md:grid-flow-row md:grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+      <StatGroup>
         {about.stats.map((stat) => (
           <StatTile
             key={stat.label}

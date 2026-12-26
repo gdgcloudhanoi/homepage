@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { BlogList } from "@/components/blog-list";
 import { FaqAnswer } from "@/components/faq-answer";
-import { PendingLink } from "@/components/pending-link";
 import { TileImage } from "@/components/tile-image";
 import {
   Accordion,
