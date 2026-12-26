@@ -19,10 +19,10 @@ Nothing else is needed. Without a database the site shows the 20 photos of `lib/
 | --------------------------------- | ----------------------------------------------------------------- |
 | `pnpm lint`, `pnpm exec tsc --noEmit` |                                                               |
 | `pnpm check:content`              | Static content against the files it names                         |
-| `pnpm test`                       | Needs the local database container, and empties `gdgcloudhanoi_test_h4` in it. `MONGODB_TEST_URI` names another one |
+| `pnpm test`                       | Needs the local database container, and empties `gdgcloudhanoi_test_homepage` in it. `MONGODB_TEST_URI` names another one |
 | `pnpm build`                      | Never opens the database                                          |
 
-`test/contract.test.ts` compares the test data and indexes with the backend's own rules, when its repository is at `../backend` (or `BACKEND_DIR`). It is skipped otherwise.
+`test/contract.test.ts` compares the test data, the indexes, the choices of the registration form and the copied ticket code with the backend's own, when its repository is at `../backend` (or `BACKEND_DIR`). It is skipped otherwise.
 
 ## The album on your machine
 
@@ -57,7 +57,31 @@ To try a production build with it, set `MEDIA_DIR_IN_PRODUCTION=true` for `pnpm 
 - **Image sizes:** photos of the database are never resized by `next/image`: tiles use the 640px copy and the viewer the large one. The optimizer's cache keeps what it has when it cannot read the original again, so a hidden photo would stay in it. `images.localPatterns` in `next.config.ts` refuses them. The files in `public/` do go through it.
 - **Short links** (`/s/<key>`) are never cached outside, so that edits, expiry and the count work, also for a 308.
 
+## Registration
+
+- **Events:** `content/registration.ts` lists the events people can register for, with the instants the registration opens and closes (always with `+07:00`) and what the mail says. `window: null` is closed for good. The event also has to exist in the database, under the same id, and its page has to be `/events/<id>`.
+- **What happens** (`lib/registration/register.ts`): the event has to be open at that moment, the form is checked, the attempt is counted, the registration is stored and counted in one transaction, and then the ticket is signed and mailed. When the mail does not go out, the registration stays and the page gets the ticket to show. When it does, the page does not get it, because nobody has proven that the address is theirs.
+- **Time:** at most 6 seconds for the database, 7 for the mail and 1.5 for the log of mails.
+- **Limits:** 300 complete forms per hour from one address (an IPv6 network counts as one) and 10 per email. A form with mistakes does not count. When the count cannot be read, nobody registers: the registration needs the same database.
+- **Many at once:** all registrations of an event write one document, so an instance stores them one after another. With a round trip of 10 ms to the database that is about 15 per second.
+- **Logs** hold no names, addresses, emails or tickets. Watch for `[registration]`, `[mail]` and `[ticket]`.
+- **Tickets:** `lib/tickets/ticket.ts` is a copy of the backend's file; change it there first. `docs/TICKET.md` there is the format, and how to change the key. While tickets of the older key are in use, put its public half in `TICKET_PUBLIC_KEY` here: opening such a ticket then gives a new one.
+
+### Trying it on your machine
+
+With the database of the section above:
+
+```bash
+# In .env: REGISTRATION_TRIAL_EVENT=devfest-cloud-2026
+pnpm dev:ticket-key --write   # once
+pnpm dev:mailbox              # in a second terminal; mails go to .mail/, and it prints the ticket link
+pnpm dev
+```
+
+`pnpm dev:mailbox --refuse` and `--hang` show what happens when a mail does not go out.
+
 ## Production
 
 - `MONGODB_URI` with `MONGODB-OIDC`, and `STORAGE_BUCKET`: see `.env.example`. Both sign in as the service account of the instance, through the metadata server; there is no key.
 - That account needs to read and write the database (`roles/datastore.user`), and to read the bucket (`roles/storage.objectViewer`).
+- For an event with registration: `TICKET_PRIVATE_KEY`, `SMTP_*` and `TRUSTED_PROXIES`. Its public key goes to the backend and cms first. A missing or wrong value does not stop the site, only registering, with a line in the log.
