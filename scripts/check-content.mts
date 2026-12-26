@@ -8,6 +8,7 @@ import * as runtime from "react/jsx-runtime";
 import { bwaiCloud2025 } from "../content/bwai-cloud-2025.ts";
 import { devfestCloud2024 } from "../content/devfest-cloud-2024.ts";
 import { devfestCloud2026 } from "../content/devfest-cloud-2026.ts";
+import { registrationEvents } from "../content/registration.ts";
 import * as siteContent from "../content/site.ts";
 import { type PostMeta, postMetaSchema } from "../lib/blog-schema.ts";
 import { postSlugs } from "../lib/blog-slugs.ts";
@@ -65,6 +66,20 @@ for (const file of referenced) {
   // /opengraph-image.jpg is served from app/, the rest from public/.
   const onDisk = file === siteContent.site.ogImage ? `app${file}` : `public${file}`;
   assert.ok(existsSync(path.join(root, onDisk)), `missing ${onDisk}`);
+}
+
+// Events people register for: an id the database and the tickets take, a page, and a real window.
+assert.equal(new Set(registrationEvents.map(({ id }) => id)).size, registrationEvents.length);
+for (const { id, window, mail } of registrationEvents) {
+  assert.match(id, /^(?=.{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.ok(existsSync(path.join(root, `app/(event)/events/${id}/page.tsx`)), `${id} has no page`);
+  for (const { src } of [mail.header, mail.footer]) assert.match(src, /^https:\/\//, id);
+  if (!window) continue;
+  for (const instant of [window.opensAt, window.closesAt]) {
+    assert.match(instant, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+07:00$/, id);
+    assert.ok(!Number.isNaN(Date.parse(instant)), `${id}: ${instant} is not a date`);
+  }
+  assert.ok(Date.parse(window.opensAt) < Date.parse(window.closesAt), `${id} closes before it opens`);
 }
 
 // Posts compile, their metadata is valid and translations point at each other.
