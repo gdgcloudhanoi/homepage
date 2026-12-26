@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils"
 
-/** Lays out stat tiles: side by side from `md`, stacked below. */
+/** Lays out stat tiles: side by side from `md`, fewer per row when the text is enlarged, stacked below. */
 function StatGroup({ className, ...props }: React.ComponentProps<"dl">) {
   return (
     <dl
       data-slot="stat-group"
       className={cn(
-        "grid divide-y divide-border border-t border-border md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0",
+        "grid divide-y divide-border border-t border-border md:grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] md:divide-x md:divide-y-0",
         className
       )}
       {...props}
