@@ -22,6 +22,9 @@ const locales: Record<AppLocale, { og: string; date: Intl.DateTimeFormat }> = {
   en: { og: "en_US", date: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }) },
 };
 
+// See the note in layout.tsx; the page has to opt out too.
+export const instant = false;
+
 export function generateStaticParams() {
   return posts.map(({ slug }) => ({ slug }));
 }
