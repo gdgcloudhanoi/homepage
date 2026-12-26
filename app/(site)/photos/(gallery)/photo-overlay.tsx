@@ -18,8 +18,9 @@ type EntryState = { fromGrid?: boolean } | null;
 
 export function openPhoto({ href }: GalleryPhoto) {
   // The second click of a double click can come before the viewer covers the tiles. With a second
-  // entry, closing would go back to the photo instead of the grid.
-  if (location.pathname !== photosPage.path) return;
+  // entry, closing would go back to the photo instead of the grid. Not a check for the address of
+  // the grid: the tiles also show at that of a photo that could not be read.
+  if (location.pathname === href) return;
   history.pushState({ fromGrid: true } satisfies EntryState, "", href);
 }
 
