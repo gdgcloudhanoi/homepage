@@ -79,14 +79,15 @@ export default function Page() {
             {recap.label}
           </PendingLink>
         </div>
-        <div className="hidden p-8 md:block lg:p-12">
+        {/* In px, so enlarged text does not enlarge the picture and squeeze the text column. */}
+        <div className="hidden p-[32px] md:block lg:p-[48px]">
           <Image
             src={event.hero.image.src}
             alt={event.hero.image.alt}
             width={event.hero.image.width}
             height={event.hero.image.height}
             sizes="(min-width: 1024px) 288px, 224px"
-            className="h-auto w-56 lg:w-72"
+            className="h-auto w-[224px] lg:w-[288px]"
           />
         </div>
       </Section>
