@@ -38,6 +38,9 @@ export const devfestCloud2024 = {
   ] satisfies Stat[],
   },
   venueTitle: "Venue",
+  /** `venue.time`, for search engines. */
+  startsAt: "2024-11-30T09:00:00+07:00",
+  endsAt: "2024-11-30T17:30:00+07:00",
   venue: {
     name: "Hotel du Parc HaNoi",
     time: "9:00 ~ 17:30, Nov 30",

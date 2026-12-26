@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { BlogList } from "@/components/blog-list";
 import { FaqAnswer } from "@/components/faq-answer";
+import { JsonLd } from "@/components/json-ld";
 import { TileImage } from "@/components/tile-image";
 import {
   Accordion,
@@ -18,12 +19,24 @@ import { PhotoMosaic } from "@/components/ui/photo-mosaic";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { about, blogSection, eventsSection, faqSection, hero, notice, stats } from "@/content/home";
+import { site } from "@/content/site";
 import { getPinnedTiles } from "@/lib/album";
 import { toGalleryPhoto } from "@/lib/gallery";
+import { organization, website } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "vi_VN",
+    url: "/",
+    title: site.name,
+    description: site.description,
+    // Setting openGraph here drops the inherited app/opengraph-image.jpg.
+    images: [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }],
+  },
 };
 
 // Rendered when it is requested, in one piece: the photos have to show without JavaScript, which a
@@ -36,6 +49,9 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={organization} />
+      <JsonLd data={website} />
+
       <NoticeBar label={notice.label} href={notice.href} linkComponent={Link} />
 
       <Section className="border-t-0 py-16 lg:py-24">

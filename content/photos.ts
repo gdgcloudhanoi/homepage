@@ -43,6 +43,8 @@ export const photosNotice: Link = {
   href: "/blog/xay-dung-ung-dung-tim-kiem-anh-chup-bang-khuon-mat-voi-mediapip-va-firebase",
 };
 
-/** Title of a photo's page, or of the album without one. */
-export const photoTitle = (photo?: { caption?: string }) =>
-  photo?.caption ? `Ảnh ${photo.caption}` : photosPage.title;
+/** Title of a photo's page, or of the album without one. Photos of the same minute are common. */
+export function photoTitle(photo?: { caption?: string; alt?: string; isDescribed?: boolean }) {
+  const title = photo?.caption ? `Ảnh ${photo.caption}` : photosPage.title;
+  return photo?.isDescribed ? `${photo.alt} | ${title}` : title;
+}

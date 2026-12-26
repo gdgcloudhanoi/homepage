@@ -3,9 +3,8 @@ import { getTranslations } from "next-intl/server";
 
 import { bwaiCloud2025 as event } from "@/content/bwai-cloud-2025";
 import { site } from "@/content/site";
-import type { AppLocale } from "@/i18n/config";
-
-export const paths: Record<AppLocale, string> = { en: event.path, vi: `${event.path}/vi` };
+import { type AppLocale, ogLocales } from "@/i18n/config";
+import { bwaiLanguages } from "@/lib/languages";
 
 export async function eventMetadata(locale: AppLocale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "bwaiCloud2025" });
@@ -19,15 +18,15 @@ export async function eventMetadata(locale: AppLocale): Promise<Metadata> {
     keywords,
     icons: { icon },
     alternates: {
-      canonical: paths[locale],
-      // This page has always been English unless the reader chose otherwise.
-      languages: { ...paths, "x-default": paths.en },
+      canonical: event.paths[locale],
+      languages: bwaiLanguages,
     },
     openGraph: {
       type: "website",
       siteName: site.name,
-      locale: locale === "en" ? "en_US" : "vi_VN",
-      url: paths[locale],
+      locale: ogLocales[locale],
+      alternateLocale: ogLocales[locale === "en" ? "vi" : "en"],
+      url: event.paths[locale],
       title,
       description,
       images: [{ url: ogImage, width, height, alt: alt[locale] }],

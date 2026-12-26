@@ -3,6 +3,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { Agenda } from "@/components/ui/agenda";
 import { CheckRow } from "@/components/ui/check-row";
 import { Section, SectionLabel } from "@/components/ui/section";
@@ -10,6 +11,7 @@ import { FacebookIcon, LinkedInIcon, XIcon } from "@/components/ui/social";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { devfestCloud2024 as event } from "@/content/devfest-cloud-2024";
 import { site } from "@/content/site";
+import { breadcrumbs, event as eventData } from "@/lib/structured-data";
 
 const { title, description, ogImage, icon } = event.meta;
 
@@ -77,6 +79,22 @@ export default async function Page() {
 
   return (
     <>
+      <JsonLd
+        data={eventData({
+          name: event.name,
+          description: about.text,
+          path: event.path,
+          lang: "en",
+          image: ogImage,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          venue,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs({ name: t("Home"), path: "/" }, { name: event.name, path: event.path })}
+      />
+
       <Section className="border-t-0 py-16 lg:py-24">
         <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted-foreground">
           <Link href="/" className={linkClass}>

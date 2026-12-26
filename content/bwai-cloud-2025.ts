@@ -1,7 +1,6 @@
 // Build with AI Cloud Hanoi 2025. Translated copy is in messages/*.json under bwaiCloud2025.
-// English is at `path`, Vietnamese at `path`/vi.
 export const bwaiCloud2025 = {
-  path: "/events/bwai-cloud-2025",
+  paths: { en: "/events/bwai-cloud-2025", vi: "/events/bwai-cloud-2025/vi" },
   meta: {
     title: "Build with AI Cloud Hanoi 2025",
     description: "By GDG Cloud Hanoi",
@@ -22,6 +21,8 @@ export const bwaiCloud2025 = {
   // Local time in Hanoi.
   date: "2025-04-05",
   time: "08:30 - 12:00 (GMT+7)",
+  /** For search engines. The place is not known. */
+  startsAt: "2025-04-05T08:30:00+07:00",
   // Shown in this order. They are from Build with AI 2024 (see the screen and the standees), and the
   // old page used them to open the 2025 one.
   featured: [

@@ -24,6 +24,7 @@ export default async function Page({ searchParams }: PageProps<"/events/devfest-
   return (
     <DevfestPage
       status={status}
+      window={event.window}
       ticket={hasTicket && <TicketSection event={event} ticket={ticket} />}
       form={status === "open" && <Registration event={event} hasTicket={hasTicket} />}
     />

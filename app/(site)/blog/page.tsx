@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BlogList } from "@/components/blog-list";
+import { JsonLd } from "@/components/json-ld";
 import { Section } from "@/components/ui/section";
 import { blogSection } from "@/content/home";
 import { site } from "@/content/site";
+import { breadcrumbs } from "@/lib/structured-data";
 
 const title = blogSection.title;
 const description = `Bài viết của ${site.name}.`;
@@ -21,13 +23,16 @@ export const metadata: Metadata = {
     title,
     description,
     // Setting openGraph here drops the inherited app/opengraph-image.jpg.
-    images: [{ url: site.ogImage, width: 1200, height: 630 }],
+    images: [{ url: site.ogImage, width: 1200, height: 630, alt: title }],
   },
 };
 
 export default function Page() {
   return (
     <Section>
+      <JsonLd
+        data={breadcrumbs({ name: "Trang chủ", path: "/" }, { name: title, path: "/blog" })}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted-foreground">
         <Link
           href="/"

@@ -50,6 +50,8 @@ export async function generateMetadata({ params }: PageProps<"/photos/[id]">): P
     title,
     description,
     alternates: { canonical: href },
+    // Thousands of pages that differ in nothing but the time are of no use to a search engine.
+    robots: photo.isDescribed ? undefined : { index: false },
     openGraph: {
       type: "website",
       siteName: site.name,
