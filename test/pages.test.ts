@@ -196,6 +196,32 @@ describe.skipIf(!existsSync(path.join(root, ".next/BUILD_ID")))("the pages of th
     }
   });
 
+  it("have one main part, headings in order, alt texts, and ids that lead somewhere", async () => {
+    for (const address of [...Object.values(routes).flat(), "/nope"]) {
+      const { html } = await read(address);
+      const body = html.slice(html.indexOf("<body")).replace(/<(script|style)\b[^]*?<\/\1>/g, "");
+      const tags = [...body.matchAll(/<[a-z][^>]*>/g)].map(([tag]) => ({ tag, ...attributes(tag) }));
+      const ids = tags.flatMap(({ id }: Record<string, string>) => id ?? []);
+      expect(ids.filter((id, index) => ids.indexOf(id) !== index), `ids of ${address}`).toEqual([]);
+      expect(ids, address).toContain("main");
+      expect(body.match(/<main\b/g), address).toHaveLength(1);
+      expect(body.match(/<h1\b/g), address).toHaveLength(1);
+
+      const levels = [...body.matchAll(/<h([1-6])\b/g)].map(([, level]) => Number(level));
+      const skipped = levels.filter((level, index) => level > (levels[index - 1] ?? 0) + 1);
+      expect(skipped, `headings of ${address}: ${levels}`).toEqual([]);
+
+      for (const { tag, ...values } of tags as Record<string, string>[]) {
+        if (tag.startsWith("<img")) expect(tag, address).toMatch(/ alt="/);
+        // Where links to this page, labels and descriptions lead.
+        const targets = [values.for, values["aria-labelledby"], values["aria-describedby"]]
+          .flatMap((value) => value?.split(" ") ?? [])
+          .concat(/^#./.test(values.href) ? values.href.slice(1) : []);
+        for (const target of targets) expect(ids, `${tag} of ${address}`).toContain(target);
+      }
+    }
+  });
+
   it("stay out of search engines when they are not for them", async () => {
     const [after] = routes["/photos/after/[cursor]"];
     expect((await read(after)).one("robots")).toBe("noindex");
