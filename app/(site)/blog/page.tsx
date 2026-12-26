@@ -36,7 +36,7 @@ export default function Page() {
           Trang chủ
         </Link>
       </nav>
-      <h1 className="mb-6 text-[28px] leading-normal font-bold md:text-display">{title}</h1>
+      <h1 className="mb-6 text-[1.75rem] leading-normal font-bold md:text-display">{title}</h1>
       <BlogList headingLevel="h2" />
     </Section>
   );

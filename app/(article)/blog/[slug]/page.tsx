@@ -102,7 +102,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
               {t("index")}
             </Link>
           </nav>
-          <h1 className="text-[28px] leading-normal font-bold text-balance wrap-break-word md:text-display">
+          <h1 className="text-[1.75rem] leading-normal font-bold text-balance wrap-break-word md:text-display">
             {meta.title}
           </h1>
           <p className="mt-2 text-body">{meta.description}</p>

@@ -19,7 +19,7 @@ function EventRow({
   return (
     <li
       data-slot="event-row"
-      className={cn("border-b border-border", className)}
+      className={cn("@container border-b border-border", className)}
       {...props}
     >
       <LinkComponent
@@ -28,17 +28,19 @@ function EventRow({
           target: "_blank",
           rel: "noopener noreferrer",
         })}
-        className="group/event-row flex items-start gap-4 rounded-sm py-4 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:gap-6"
+        className="group/event-row flex flex-wrap items-start gap-x-4 rounded-sm py-4 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:gap-x-6"
       >
         <span className="w-12 shrink-0 text-muted-foreground tabular-nums">
           {year}
         </span>{" "}
-        <span className="min-w-0 flex-1 font-medium wrap-break-word underline-offset-4 group-hover/event-row:underline">
+        {/* With enlarged text the name gets a line of its own below the year and the arrow.
+            No min-w-0, so that it also wraps before a word has to break. */}
+        <span className="max-w-full flex-1 font-medium wrap-break-word underline-offset-4 group-hover/event-row:underline @max-[15rem]:order-last @max-[15rem]:basis-full">
           {name}
         </span>
         <ArrowRightIcon
           aria-hidden
-          className="mt-0.5 size-5 shrink-0 text-primary transition-transform motion-safe:group-hover/event-row:translate-x-0.5"
+          className="mt-0.5 ml-auto size-5 shrink-0 text-primary transition-transform motion-safe:group-hover/event-row:translate-x-0.5"
         />
       </LinkComponent>
     </li>

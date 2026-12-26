@@ -17,7 +17,7 @@ export default function NotFound() {
       <SiteShell>
         <Section className="py-16 lg:py-24">
           <Badge>404</Badge>
-          <h1 className="mt-4 text-[28px] leading-normal font-bold text-balance md:text-display">
+          <h1 className="mt-4 text-[1.75rem] leading-normal font-bold text-balance md:text-display">
             Không tìm thấy trang
           </h1>
           <p className="mt-2 max-w-xl text-body">Trang này không tồn tại hoặc đã được chuyển đi.</p>

@@ -36,6 +36,11 @@ type PhotoTileProps = Omit<
   renderImage?: (props: PhotoImageProps) => React.ReactNode
 }
 
+const renderImg = ({ alt, ...image }: PhotoImageProps) => (
+  // eslint-disable-next-line @next/next/no-img-element -- apps pass next/image as `renderImage`
+  <img alt={alt} decoding="async" draggable={false} {...image} />
+)
+
 function PhotoCountBadge({
   count,
   label = "ảnh trong nhóm",
@@ -72,7 +77,7 @@ function PhotoTile({
   sizes,
   loading = "lazy",
   fetchPriority,
-  renderImage = (image) => <img decoding="async" draggable={false} {...image} />,
+  renderImage = renderImg,
   className,
   ...props
 }: PhotoTileProps) {

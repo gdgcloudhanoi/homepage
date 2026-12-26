@@ -34,7 +34,7 @@ function StatTile({
       {...props}
     >
       <dt className="text-body dark:text-foreground">{label}</dt>
-      <dd className="text-[28px] leading-normal font-bold text-foreground md:text-display">
+      <dd className="text-[1.75rem] leading-normal font-bold text-foreground md:text-display">
         {value}
       </dd>
     </div>
