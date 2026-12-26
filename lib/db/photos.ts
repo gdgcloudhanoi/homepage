@@ -169,6 +169,10 @@ async function loadPinned(groups: Groups): Promise<AlbumTile[]> {
     .filter((tile) => tile !== null);
 }
 
+/** The tiles of the pinned photos alone, in their order. */
+export const loadPinnedTiles = (): Promise<AlbumTile[]> =>
+  guarded("pinned photos", () => loadPinned(new Map()));
+
 /**
  * One page of tiles. Pinned photos open the first page in their order and the feed leaves them
  * out. A group is one tile, where its cover (else its newest shot) would be, or at its first

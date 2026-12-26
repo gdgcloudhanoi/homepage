@@ -6,9 +6,11 @@ import { unstable_rethrow } from "next/navigation";
 import { decodeCursor, encodeCursor } from "./album-cursor";
 import type { AlbumCount, AlbumPage, AlbumPhoto, AlbumTile } from "./album-types";
 import { isDatabaseConfigured } from "./db/config";
-import { countAlbum, loadPage, loadTile } from "./db/photos";
+import { logDatabaseError } from "./db/errors";
+import { countAlbum, loadPage, loadPinnedTiles, loadTile } from "./db/photos";
 import { isPhotoId } from "./photo-id";
 import { photos } from "./photos";
+import { TtlCache } from "./ttl-cache";
 
 /**
  * The album, for pages and route handlers (proxy.ts has no cache of this kind).
@@ -24,6 +26,16 @@ export class AlbumUnavailableError extends Error {
   override name = "AlbumUnavailableError";
 }
 
+/** The value, or null when the album is not available: for pages that go on without it. */
+export async function ifAvailable<T>(result: Promise<T>): Promise<T | null> {
+  try {
+    return await result;
+  } catch (error) {
+    if (error instanceof AlbumUnavailableError) return null;
+    throw error;
+  }
+}
+
 const ALBUM_TAG = "album";
 
 // `revalidate`: as fresh as the old site. Next's own cache, in memory, drops an entry at that age;
@@ -33,6 +45,12 @@ const albumLife = { stale: 60, revalidate: 60, expire: 240 };
 
 /** Whether getAlbumPage accepts the text: check what comes from a request. */
 export const isAlbumCursor = (cursor: string) => decodeCursor(cursor) !== null;
+
+/** Whether the album is the database, and not the 20 photos. */
+export async function isFullAlbum(): Promise<boolean> {
+  await io();
+  return isDatabaseConfigured();
+}
 
 /** 48 tiles, from the start or after a cursor. */
 export async function getAlbumPage(after: string | null = null): Promise<AlbumPage> {
@@ -57,6 +75,42 @@ export async function countAlbumPhotos(): Promise<AlbumCount> {
   await io();
   if (!isDatabaseConfigured()) return { photos: photos.length, tiles: photos.length };
   return available(cachedCount());
+}
+
+const PINNED_PATIENCE = 1_500;
+// As long as a photo file may stay in a browser after it was hidden.
+const PINNED_MEMORY = 60 * 60_000;
+// Not "use cache": the response stays open until every cached function in it has settled, however
+// long that takes, and the page would not become interactive before.
+const pinnedTiles = new TtlCache<AlbumTile[]>(albumLife.revalidate * 1000, 1);
+let knownPinned: { tiles: AlbumTile[]; at: number } | undefined;
+
+async function readPinned() {
+  const tiles = (await loadPinnedTiles()).map(withAlt);
+  knownPinned = { tiles, at: Date.now() };
+  return tiles;
+}
+
+/**
+ * The pinned photos for the home page, which has more to show than photos. So this one never fails
+ * and never keeps the page waiting for long: when the database is slow or away, it answers with the
+ * tiles this process read last, or with none.
+ */
+export async function getPinnedTiles(): Promise<AlbumTile[]> {
+  await io();
+  if (!isDatabaseConfigured()) return staticPhotos;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<null>((resolve) => {
+    timer = setTimeout(resolve, PINNED_PATIENCE, null);
+  });
+  // Goes on after the page has left, so that the next visitor finds the answer.
+  const reading = pinnedTiles.get("", readPinned).catch((error) => {
+    logDatabaseError(error);
+    return null;
+  });
+  const tiles = await Promise.race([reading, tooLate]).finally(() => clearTimeout(timer));
+  if (tiles) return tiles;
+  return knownPinned && Date.now() - knownPinned.at < PINNED_MEMORY ? knownPinned.tiles : [];
 }
 
 async function cachedPage(after: string | null) {

@@ -1,7 +1,17 @@
+import { once } from "node:events";
+import { type AddressInfo, createServer } from "node:net";
+
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/(site)/photos/feed/route";
-import { countAlbumPhotos, getAlbumPage, getAlbumTile } from "@/lib/album";
+import {
+  countAlbumPhotos,
+  getAlbumPage,
+  getAlbumTile,
+  getPinnedTiles,
+  ifAvailable,
+  isFullAlbum,
+} from "@/lib/album";
 import { closeDatabase } from "@/lib/db/client";
 import { photos } from "@/lib/photos";
 import { NextRequest } from "next/server";
@@ -70,9 +80,75 @@ describe("the album of the pages", () => {
     expect([response.status, response.headers.get("cache-control")]).toEqual([503, "no-store"]);
   });
 
+  it("lets a page go on without it, but hides no other error", async () => {
+    vi.stubEnv("MONGODB_URI", "mongodb://localhost:1/x");
+    expect(await isFullAlbum()).toBe(true);
+    expect(await ifAvailable(getAlbumPage())).toBeNull();
+    await expect(ifAvailable(getAlbumPage("x"))).rejects.toThrow(RangeError);
+  });
+
   it("refuses a malformed cursor", async () => {
     expect((await feed()).status).toBe(400);
     expect((await feed("x")).status).toBe(400);
     await expect(getAlbumPage("x")).rejects.toThrow(RangeError);
+  });
+});
+
+describe("the pinned photos of the home page", () => {
+  // The module remembers what it read, so every test starts with a new one.
+  const load = async () => {
+    vi.resetModules();
+    return (await import("@/lib/album")).getPinnedTiles;
+  };
+
+  it("are the 20 photos without a database", async () => {
+    vi.stubEnv("MONGODB_URI", "");
+    expect(await isFullAlbum()).toBe(false);
+    expect((await getPinnedTiles()).map(({ id }) => id)).toEqual(photos.map(({ id }) => id));
+  });
+
+  it("are the shown pinned photos alone, in their order", async () => {
+    await fill({
+      photos: [
+        photo(1, { pinned: 2 }),
+        photo(2),
+        photo(3, { pinned: 0 }),
+        photo(4, { pinned: 1, hidden: true }),
+      ],
+    });
+    const getPinned = await load();
+    expect((await getPinned()).map(({ id }) => id)).toEqual([photoId(3), photoId(1)]);
+    await fill({ photos: [photo(2)] });
+    expect(await (await load())()).toEqual([]);
+  });
+
+  it("are the last ones known when the database is away, and none when nothing is known", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await fill({ photos: [photo(1, { pinned: 0 })] });
+    const getPinned = await load();
+    const known = await getPinned();
+    expect(known).toHaveLength(1);
+
+    vi.stubEnv("MONGODB_URI", "mongodb://localhost:1/x");
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 61_000);
+    expect(await getPinned()).toEqual(known);
+    // Longer than a hidden photo may stay.
+    clock.mockReturnValue(now + 61 * 60_000);
+    expect(await getPinned()).toEqual([]);
+    expect(await (await load())()).toEqual([]);
+  });
+
+  it("do not keep the page waiting for a slow database", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // Accepts connections and never answers.
+    const silent = createServer().listen(0, "127.0.0.1");
+    await once(silent, "listening");
+    const { port } = silent.address() as AddressInfo;
+    vi.stubEnv("MONGODB_URI", `mongodb://127.0.0.1:${port}/x?retryWrites=false`);
+    const start = performance.now();
+    expect(await (await load())()).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(2_500);
+    silent.close();
   });
 });
