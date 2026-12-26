@@ -1,5 +1,4 @@
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Google_Sans } from "next/font/google";
 
 import { CookieBanner } from "@/components/cookie-consent";
@@ -21,16 +20,21 @@ export async function RootDocument({
   lang: AppLocale;
   children: React.ReactNode;
 }) {
-  const messages = await getMessages({ locale: lang });
+  const t = await getTranslations({ locale: lang, namespace: "cookies" });
 
   return (
     <html lang={lang} className={`${googleSans.variable} h-full antialiased`}>
       <body>
-        <NextIntlClientProvider locale={lang} messages={messages}>
-          {/* The banner is not in here: the room it takes would move the footer of a short page. */}
-          <PageFrame>{children}</PageFrame>
-          <CookieBanner />
-        </NextIntlClientProvider>
+        {/* The banner is not in here: the room it takes would move the footer of a short page. */}
+        <PageFrame>{children}</PageFrame>
+        <CookieBanner
+          acceptLabel={t("accept")}
+          declineLabel={t("decline")}
+          label={t("label")}
+          announcement={t("announcement")}
+        >
+          {t("question")}
+        </CookieBanner>
       </body>
     </html>
   );
