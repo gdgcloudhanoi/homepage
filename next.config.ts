@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // The registration form is a few kilobytes, and nothing else is sent to a Server Action.
+    serverActions: { bodySizeLimit: "64kb" },
   },
+  // Next prints the arguments of Server Actions in development: what people typed into a form.
+  logging: { serverFunctions: false },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
