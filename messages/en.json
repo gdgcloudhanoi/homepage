@@ -61,6 +61,8 @@
   "blog": {
     "home": "Home",
     "index": "Blog",
-    "otherLanguage": "Đọc bài viết này bằng tiếng Việt"
+    "otherLanguage": "Đọc bài viết này bằng tiếng Việt",
+    "album": "See the photo album",
+    "photoCount": "{count, number} photos"
   }
 }
