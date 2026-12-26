@@ -112,7 +112,12 @@ export default async function Page() {
 
       <StatGroup>
         {about.stats.map((stat) => (
-          <StatTile key={stat.label} value={stat.value} label={stat.label} />
+          <StatTile
+            key={stat.label}
+            value={stat.value}
+            label={stat.label}
+            className="wrap-break-word"
+          />
         ))}
       </StatGroup>
 
@@ -173,7 +178,7 @@ export default async function Page() {
           <p className="mb-4 text-caption text-muted-foreground">{event.galleryCaption}</p>
         </div>
         <ul className="grid grid-cols-2 gap-0.5 sm:gap-1 lg:grid-cols-3">
-          {event.gallery.map(({ src, alt }) => (
+          {event.gallery.map(({ src, alt }, index) => (
             <li
               key={src}
               className="relative aspect-2048/1365 bg-muted text-caption first:col-span-2 lg:first:col-span-1"
@@ -182,7 +187,8 @@ export default async function Page() {
                 src={src}
                 alt={alt}
                 fill
-                sizes="(min-width: 1080px) 360px, (min-width: 1024px) 33vw, 50vw"
+                // The first photo spans both columns below lg.
+                sizes={`(min-width: 1080px) 360px, (min-width: 1024px) 33vw, ${index === 0 ? "100vw" : "50vw"}`}
                 className="object-cover"
               />
             </li>
