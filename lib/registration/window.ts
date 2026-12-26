@@ -2,11 +2,13 @@ import "server-only";
 
 import { io } from "next/cache";
 
-import { type RegistrationEvent, registrationEvents } from "@/content/registration";
+import {
+  type RegistrationEvent,
+  registrationEvents,
+  type RegistrationStatus,
+} from "@/content/registration";
 
 import { isLocalDatabase } from "../db/client";
-
-export type RegistrationStatus = "upcoming" | "open" | "closed";
 
 export const findRegistrationEvent = (id: unknown): RegistrationEvent | undefined =>
   registrationEvents.find((event) => event.id === id);

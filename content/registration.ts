@@ -1,5 +1,9 @@
 // The events people register for on this site: when that is possible, and what the mail says.
+// With the extension, because pnpm check:content runs this file in Node.
+import { devfestCloud2026 } from "./devfest-cloud-2026.ts";
 import type { ImageAsset } from "./types";
+
+export type RegistrationStatus = "upcoming" | "open" | "closed";
 
 /** An instant with the offset of Hanoi, whatever the clock of the server is set to. */
 export type HanoiTime = `${number}-${number}-${number}T${number}:${number}:${number}+07:00`;
@@ -10,6 +14,13 @@ export type RegistrationEvent = {
   name: string;
   /** Open from the first instant until just before the second. Null: closed for good. */
   window: { opensAt: HanoiTime; closesAt: HanoiTime } | null;
+  ticket: {
+    tagline?: string;
+    /** The date, the time and the place. */
+    details: { label: string; value: string }[];
+    /** Faint, in a corner. */
+    picture?: ImageAsset;
+  };
   mail: {
     /** As in "Hẹn gặp bạn lúc … tại …, …!" */
     time: string;
@@ -27,6 +38,11 @@ export const registrationEvents: RegistrationEvent[] = [
     name: "DevFest Cloud Hanoi 2026",
     // The event is over.
     window: null,
+    ticket: {
+      tagline: "Build, Secure, Scale",
+      details: devfestCloud2026.details,
+      picture: devfestCloud2026.hero.image,
+    },
     mail: {
       time: "13:00 - 17:30, thứ Bảy, 31/10/2026",
       venue: "Khách sạn Mövenpick Living West Hanoi",
