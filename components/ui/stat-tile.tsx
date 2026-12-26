@@ -1,0 +1,44 @@
+import { cn } from "@/lib/utils"
+
+/** Lays out stat tiles: side by side from `md`, stacked below. */
+function StatGroup({ className, ...props }: React.ComponentProps<"dl">) {
+  return (
+    <dl
+      data-slot="stat-group"
+      className={cn(
+        "grid divide-y divide-border border-t border-border md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function StatTile({
+  value,
+  label,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  value: React.ReactNode
+  label: React.ReactNode
+}) {
+  return (
+    <div
+      data-slot="stat-tile"
+      // The label comes first in the HTML because a <dt> must precede its <dd>.
+      className={cn(
+        "flex min-w-0 flex-col-reverse justify-end gap-1 p-6 md:p-8",
+        className
+      )}
+      {...props}
+    >
+      <dt className="text-body dark:text-foreground">{label}</dt>
+      <dd className="text-[28px] leading-normal font-bold text-foreground md:text-display">
+        {value}
+      </dd>
+    </div>
+  )
+}
+
+export { StatGroup, StatTile }
