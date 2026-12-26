@@ -1,4 +1,5 @@
 // Copied from the old /events/devfest-cloud-2026 page. Vietnamese only.
+// The event is over: wording that invited people to register now says registration is closed.
 // The registration form and ticket copy belong to the registration work and are not here.
 import type { Faq, ImageAsset, Link, Stat } from "./types";
 
@@ -12,26 +13,25 @@ export type AgendaItem = {
 
 const date = "Thứ Bảy, 31 tháng 10, 2026";
 const time = "13:00 - 17:30";
+const registrationClosedLabel = "Đã đóng đăng ký";
 
 export const devfestCloud2026 = {
   path: "/events/devfest-cloud-2026",
   meta: {
     title: "DevFest Cloud Hanoi 2026",
-    description: "Hội nghị Google Cloud và AI thường niên của GDG Cloud Hanoi. 13:00 - 17:30, Thứ Bảy, 31/10/2026 tại Mövenpick Living West Hanoi. Talk, codelab thực hành và networking. Miễn phí, đăng ký ngay.",
+    description: "Hội nghị Google Cloud và AI thường niên của GDG Cloud Hanoi. 13:00 - 17:30, Thứ Bảy, 31/10/2026 tại Mövenpick Living West Hanoi. Talk, codelab thực hành và networking. Miễn phí. Đã đóng đăng ký.",
   },
   notice: {
     label: "Xem lại khoảnh khắc của bạn tại DevFest Cloud Hanoi 2026",
     href: "/photos",
   } satisfies Link,
   hero: {
-    badge: "Mới",
-    badgeText: "Đăng ký tham dự miễn phí đã mở",
+    badge: registrationClosedLabel,
     title: "Google DevFest Cloud Hanoi 2026",
     subtitle: "Build, Secure, Scale: Developers and Builders in the Agentic Era.",
     facts: [date, time, "Mövenpick Living West Hanoi"],
     image: { src: "/hero-df26.png", width: 683, height: 745, alt: "" } satisfies ImageAsset,
   },
-  registrationClosedLabel: "Đã đóng đăng ký",
   agendaTitle: "Agenda",
   agendaColumns: { time: "Thời gian", session: "Phiên", speaker: "Diễn giả" },
   agenda: [
@@ -80,7 +80,7 @@ export const devfestCloud2026 = {
   ],
   faqTitle: "Câu hỏi thường gặp",
   faqs: [
-    {"question": "Tham dự sự kiện có mất phí không?", "answer": "Không. Sự kiện hoàn toàn miễn phí, nhưng bạn cần đăng ký trước để được check-in. Số lượng chỗ có hạn, vì vậy hãy đăng ký sớm."},
+    {"question": "Tham dự sự kiện có mất phí không?", "answer": "Không. Sự kiện hoàn toàn miễn phí, nhưng bạn cần đăng ký trước để được check-in. Đã đóng đăng ký."},
     {"question": "Sự kiện diễn ra khi nào và ở đâu?", "answer": "Sự kiện diễn ra từ 13:00 đến 17:30, thứ Bảy, 31/10/2026 tại Khách sạn Mövenpick Living West Hanoi, 21 Duy Tân, Cầu Giấy, Hà Nội."},
     {"question": "Tôi không phải lập trình viên, có tham gia được không?", "answer": "Hoàn toàn được. Sự kiện dành cho sinh viên, lập trình viên, kỹ sư Cloud/DevOps, Data/ML và bất kỳ ai quan tâm đến Google Cloud và AI, dù bạn mới bắt đầu hay đã có nhiều kinh nghiệm."},
     {"question": "Tôi có cần mang theo laptop không?", "answer": "Nên mang theo nếu bạn muốn tham gia các phiên codelab thực hành. Hãy sạc đầy pin và chuẩn bị sẵn một tài khoản Google."},
@@ -89,7 +89,7 @@ export const devfestCloud2026 = {
   ] satisfies Faq[],
   register: {
     title: "Đăng ký",
-    text: "Giữ chỗ chỉ trong vài phút. Bạn sẽ nhận được xác nhận ngay khi đăng ký thành công.",
+    text: registrationClosedLabel,
   },
   detailsTitle: "Thông tin",
   details: [
