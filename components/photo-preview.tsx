@@ -71,7 +71,8 @@ function Block({
     <Link
       href={photosPage.path}
       className={cn(
-        "group @container block border-b border-border outline-none [--columns:3] [--gap:2px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:[--columns:7] sm:[--gap:4px]",
+        // The focus ring is an overlay: the photos would hide an inset ring on the link itself.
+        "group @container relative block border-b border-border outline-none [--columns:3] [--gap:2px] after:pointer-events-none after:absolute after:inset-0 focus-visible:outline-hidden focus-visible:after:border-2 focus-visible:after:border-ring focus-visible:after:ring-1 focus-visible:after:ring-background focus-visible:after:ring-inset sm:[--columns:7] sm:[--gap:4px]",
         className,
       )}
     >
@@ -88,6 +89,8 @@ function Block({
                   alt=""
                   sizes={sizes}
                   loading="eager"
+                  // The largest one first, or they all arrive at the end together.
+                  fetchPriority={index === 0 ? "high" : undefined}
                   className="object-cover transition-opacity duration-150 group-hover:opacity-90 motion-reduce:transition-none"
                   style={{ objectPosition: photo.position }}
                 />
