@@ -120,11 +120,13 @@ export function PhotoGrid() {
       {/* As far apart as the tiles of a mosaic. */}
       <div
         ref={list}
-        // Browsers don't load lazy images in there. Without JavaScript the grid is below the photo.
+        // Browsers don't load lazy images in there. The tiles, and not the list, which would lose its
+        // height and with it the place to scroll back to after a reload. Without JavaScript the grid
+        // is below the photo.
         className={cn(
           "flex flex-col gap-0.5 @xl:gap-1",
           isCovered &&
-            "[html:has([data-slot=photo-viewer])_&]:[content-visibility:hidden] noscript:[content-visibility:visible]!",
+            "[html:has([data-slot=photo-viewer])_&_[data-photo]]:[content-visibility:hidden] noscript:[&_[data-photo]]:[content-visibility:visible]!",
         )}
       >
         {pages.map((photos, index) => (
