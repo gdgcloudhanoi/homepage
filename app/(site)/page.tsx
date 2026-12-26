@@ -50,7 +50,10 @@ export default function Home() {
           href={hero.cta.href}
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonVariants({ className: "mt-8" })}
+          // Wraps instead of overflowing when the reader enlarges the text.
+          className={buttonVariants({
+            className: "mt-8 h-auto min-h-9 max-w-full text-center whitespace-normal",
+          })}
         >
           {hero.cta.label}
         </a>
