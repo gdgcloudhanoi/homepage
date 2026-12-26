@@ -1,0 +1,99 @@
+/* Typography of the MDX body (ui/DESIGN.md). Elements only Markdown produces. */
+.article-body {
+  color: var(--body);
+  overflow-wrap: break-word;
+}
+.article-body > * + * {
+  margin-top: 1rem;
+}
+.article-body :is(h2, h3, h4) {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.5;
+  margin-top: 2rem;
+}
+.article-body h2 {
+  font-size: 1.25rem;
+}
+.article-body :is(h3, h4) {
+  font-size: 1rem;
+}
+.article-body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.article-body em {
+  /* The guide has no italics. */
+  font-style: normal;
+}
+.article-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.article-body :is(a, pre, [data-table]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.article-body :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.5rem;
+}
+.article-body blockquote {
+  border-left: 1px solid var(--hairline-strong);
+  padding-left: 1rem;
+}
+.article-body hr {
+  border-top: 1px solid var(--hairline);
+}
+.article-body img {
+  max-width: 100%;
+  height: auto;
+}
+.article-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.article-body :not(pre) > code {
+  background: var(--surface-card);
+  border-radius: var(--radius);
+  padding: 0.1em 0.3em;
+  overflow-wrap: anywhere;
+}
+.article-body pre {
+  overflow-x: auto;
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 1rem;
+  line-height: 1.5;
+}
+.article-body [data-table] {
+  overflow-x: auto;
+}
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.article-body :is(th, td) {
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+  /* Keeps columns readable; the wrapper scrolls instead. */
+  min-width: 8rem;
+}
+.article-body th {
+  color: var(--ink);
+  border-bottom-color: var(--hairline-strong);
+}
