@@ -1,15 +1,7 @@
 // Build with AI Cloud Hanoi 2025. Translated copy is in messages/*.json under bwaiCloud2025.
-import type { ImageAsset } from "./types";
-
+// English is at `path`, Vietnamese at `path`/vi.
 export const bwaiCloud2025 = {
   path: "/events/bwai-cloud-2025",
-  // Unlike the rest of the site, this page was English unless the cookie said otherwise.
-  defaultLocale: "en",
-  localeCookie: "NEXT_LOCALE",
-  languages: [
-    { locale: "en", label: "English" },
-    { locale: "vi", label: "Tiếng Việt" },
-  ],
   meta: {
     title: "Build with AI Cloud Hanoi 2025",
     description: "By GDG Cloud Hanoi",
@@ -17,38 +9,85 @@ export const bwaiCloud2025 = {
     ogImage: "/bwai-cloud-2025/preview.jpg",
     icon: "/bwai-cloud-2025/icon.jpg",
   },
-  logo: {
-    src: "/bwai-cloud-2025/gdg_cloud_hanoi.png",
-    width: 192,
-    height: 60,
-    alt: "Logo",
-  } satisfies ImageAsset,
-  // Eight pictures, shown in random order in the hero.
-  featured: Array.from({ length: 8 }, (_, i) => ({
-    src: `/bwai-cloud-2025/featured/featured_${i + 1}.jpg`,
-    alt: `Feature ${i + 1}`,
-  })),
+  // The event banner, which carries the date.
+  banner: {
+    src: "/bwai-cloud-2025/preview.jpg",
+    width: 2500,
+    height: 1500,
+    alt: {
+      en: "Build with AI Cloud Hanoi, Google Developer Groups, April 05, 2025",
+      vi: "Build with AI Cloud Hanoi, Google Developer Groups, ngày 05/04/2025",
+    },
+  },
+  // Local time in Hanoi.
+  date: "2025-04-05",
+  time: "08:30 - 12:00 (GMT+7)",
+  // Shown in this order. They are from Build with AI 2024 (see the screen and the standees), and the
+  // old page used them to open the 2025 one.
+  featured: [
+    {
+      src: "/bwai-cloud-2025/featured/featured_1.jpg",
+      alt: {
+        en: "Group photo of attendees below a Build with AI 2024 screen",
+        vi: "Ảnh tập thể người tham dự dưới màn hình Build with AI 2024",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_2.jpg",
+      alt: {
+        en: "Attendees with laptops raising their hands",
+        vi: "Người tham dự ngồi trước laptop đang giơ tay",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_3.jpg",
+      alt: {
+        en: "Two helpers leaning in to assist attendees at their laptops",
+        vi: "Hai người hỗ trợ cúi xuống giúp người tham dự làm trên laptop",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_4.jpg",
+      alt: {
+        en: "A speaker on stage next to a slide about generative AI",
+        vi: "Diễn giả trên sân khấu cạnh slide về AI tạo sinh",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_5.jpg",
+      alt: {
+        en: "Two presenters at a table under a slide about signing in to Google Cloud",
+        vi: "Hai người trình bày ngồi ở bàn, dưới slide hướng dẫn đăng nhập Google Cloud",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_6.jpg",
+      alt: {
+        en: "A speaker presenting a diagram of generative AI tools",
+        vi: "Diễn giả trình bày sơ đồ các công cụ AI tạo sinh",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_7.jpg",
+      alt: {
+        en: "Attendees working on laptops at long tables",
+        vi: "Người tham dự làm việc trên laptop bên những dãy bàn dài",
+      },
+    },
+    {
+      src: "/bwai-cloud-2025/featured/featured_8.jpg",
+      alt: {
+        en: "A group holding cards in front of the Build with AI backdrop",
+        vi: "Một nhóm cầm thẻ chụp trước phông Build with AI",
+      },
+    },
+  ],
+  // The videos below answer 403 to the public, so no page shows them yet (see bwai-page.tsx).
   recapVideo: {
     // DASH manifest in the old site's Storage bucket. The bucket denies public reads (403 on 2026-12-25).
     src: "https://storage.googleapis.com/gdg-cloud-hanoi/videos/recap/manifest.mpd",
     poster: "/bwai-cloud-2025/preview.jpg",
     alt: "Recap video",
-  },
-  // Local times in `timezone`.
-  countdown: {
-    timezone: "Asia/Ho_Chi_Minh",
-    beforeStart: {
-      from: "2025-04-01T00:00:00",
-      until: "2025-04-05T08:29:59",
-      target: "2025-04-05T08:29:59",
-    },
-    during: {
-      from: "2025-04-05T08:30:00",
-      until: "2025-04-05T11:59:59",
-      target: "2025-04-05T11:59:59",
-    },
-    // Vietnamese in both languages on the old page.
-    units: { days: "Ngày", hours: "Giờ", minutes: "Phút", seconds: "Giây" },
   },
   faq: {
     creditVideo: {

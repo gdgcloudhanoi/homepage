@@ -1,30 +1,35 @@
 // Copied from the old /events/devfest-cloud-2024 page. English only.
 // Section navigation labels are in messages/en.json under devfestCloud2024.
+// The event is over: sentences that invited people to join were put in the past tense or removed.
+import type { AgendaItem } from "../components/ui/agenda";
 import type { Link, SocialLink, Stat } from "./types";
+
+// The times of the two agenda pictures, in 24-hour form. Names and titles are spelled as printed.
+const talk = (start: string, end: string, title: string, name?: string, role?: string): AgendaItem => ({
+  start,
+  end,
+  title,
+  speaker: name ? { name, role } : undefined,
+});
 
 export const devfestCloud2024 = {
   path: "/events/devfest-cloud-2024",
   locale: "en",
+  name: "DevFest Cloud Hanoi 2024",
   meta: {
     title: "DevFest Cloud Hanoi 2024 | GDG Cloud Hanoi",
     description: "Event by GDG Cloud Hanoi",
     ogImage: "/devfest-cloud-2024/opengraph-image.jpg",
     icon: "/devfest-cloud-2024/icon.svg",
   },
-  logo: { src: "/devfest-cloud-2024/logos/logo_colorful.png", alt: "GDG Cloud Hanoi" },
   banner: {
-    desktop: "/devfest-cloud-2024/banner/banner.svg",
-    mobile: "/devfest-cloud-2024/banner/banner_mobile.svg",
+    desktop: { src: "/devfest-cloud-2024/banner/banner.svg", width: 1580, height: 820 },
+    mobile: { src: "/devfest-cloud-2024/banner/banner_mobile.svg", width: 1700, height: 1150 },
     alt: "Google Cloud DevFest 2024",
   },
-  decorations: [
-    "/devfest-cloud-2024/icons/code.svg",
-    "/devfest-cloud-2024/icons/sharp.svg",
-    "/devfest-cloud-2024/icons/snow.svg",
-  ],
   about: {
     title: "About",
-    text: "Google Cloud DevFest Hanoi is one of the top tech events for developers in Hanoi, Vietnam. After four successful seasons, Google Cloud DevFest Hanoi 2024 is returning with a fresh format and many exciting activities that you won’t want to miss. Through in-depth discussions and hands-on workshops, you’ll have the opportunity to dive deep into topics such as Cloud Computing, AI and Data. Join us now!",
+    text: "Google Cloud DevFest Hanoi is one of the top tech events for developers in Hanoi, Vietnam. After four successful seasons, Google Cloud DevFest Hanoi 2024 returned with a fresh format and many exciting activities. Through in-depth discussions and hands-on workshops, attendees had the opportunity to dive deep into topics such as Cloud Computing, AI and Data.",
     stats: [
     {"value": "500+", "label": "Attendees"},
     {"value": "9", "label": "Sessions"},
@@ -32,15 +37,13 @@ export const devfestCloud2024 = {
     {"value": "10", "label": "Tech experts\n(Googlers, GDEs)"},
   ] satisfies Stat[],
   },
+  venueTitle: "Venue",
   venue: {
     name: "Hotel du Parc HaNoi",
     time: "9:00 ~ 17:30, Nov 30",
     address: "84 P. Trần Nhân Tông, Nguyễn Du, Hai Bà Trưng, Hà Nội",
     mapUrl: "https://maps.app.goo.gl/2xd7ihaHqDyiQrkr6",
-    latitude: 21.017830590027167,
-    longitude: 105.84193181415745,
-    zoom: 18,
-    markerIcon: "/devfest-cloud-2024/icons/marker.svg",
+    mapLabel: "Google Maps",
   },
   speakersTitle: "Speakers",
   speakers: [
@@ -123,28 +126,58 @@ export const devfestCloud2024 = {
       photo: "/devfest-cloud-2024/speakers/vu_minh_hoang.png",
     },
   ],
-  // The agenda exists only as these two pictures.
-  agenda: {
-    desktop: { src: "/devfest-cloud-2024/agenda.png", width: 3840, height: 4122 },
-    mobile: { src: "/devfest-cloud-2024/agenda_mobile.png", width: 1456, height: 8146 },
-  },
-  // The form was display only: registration is closed.
+  agendaTitle: "Agenda",
+  agendaColumns: { time: "Time", session: "Session", speaker: "Speaker" },
+  agenda: [
+    {
+      title: "Morning session",
+      subtitle: "Leader Gathering",
+      items: [
+        talk("09:00", "09:10", "Rising together with community", "Nhi Nguyen", "Google"),
+        talk("09:10", "09:30", "Supercharge Your Workflow: Google Gemini for GitHub Code Review", "Truong Nguyen", "GDG Cloud Hanoi"),
+        talk("09:30", "09:50", 'Multimodal Search: "LLMs with vision" change businesses', "Tu Pham", "AdFlex"),
+        talk("09:50", "10:10", "Fine tuning your model with Vertex AI", "Huy Dang", "GDG Cloud Hanoi"),
+        talk("10:10", "10:30", "Transforming Feedback into Action", "Vo Tu Duc", "2VO"),
+        talk("10:30", "10:45", "Share the opportunities of Public Cloud market", "Hoan Le", "Cloud Ace"),
+        talk("10:45", "11:00", "Cloud Center of Excellence (CCoE)", "Tang Tran", "BIDV"),
+        talk("11:00", "11:15", "Landing Zone - Standardized Architecture Helps Organize and Manage Environments on GCP", "Tuan Vu", "Cloud AZ"),
+        talk("11:15", "11:30", "Transforming Retail through Data & AI: Unlocking Customer Insights with Google Cloud", "Nguyen Xuan Ha", "Google Cloud"),
+        talk("11:30", "11:45", "Cutting to the chase with warm-start contextual bandits", "Tran Minh Tu", "Techcombank"),
+        talk("11:45", "12:00", "AppSheet: The secret to digitalizing internal processes", "Thai Ho", "CMC Telecom"),
+      ],
+    },
+    {
+      title: "Afternoon session",
+      subtitle: "Tech Conference",
+      items: [
+        talk("14:00", "14:10", "Core Partner Introduction & Opening", "Dr. Do Trung Anh", "PTIT"),
+        talk("14:10", "14:20", "Recap DevFest 2024", "Nhi Nguyen", "Google"),
+        talk("14:20", "14:50", "Idea to Impact: How Google build with Gemini", "Violet Dang", "Google"),
+        talk("14:50", "15:20", "Reskilling and Upskilling in the Age of AI", "Le Thi Bich Thuan", "UDECAREER"),
+        talk("15:20", "15:50", "Tea break & Networking"),
+        talk("15:50", "16:20", "SQL on Firebase: Getting to know Data Connect", "Cleo Credo", "Security Bank"),
+        talk("16:20", "16:50", "GenAI in Music Production", "Vu Minh Hoang", "Viettel Solutions"),
+        talk("16:50", "17:10", "Closing & Photo time"),
+      ],
+    },
+  ],
+  // Registration is closed; the old form never submitted.
   register: {
-    title: "Register for Event Ticket",
-    subtitle: "Don't miss out on this opportunity to be part of an exciting event!",
     closedLabel: "Registration closed",
   },
   galleryTitle: "Gallery",
+  // These are photos of the 2023 edition, as on the old page.
+  galleryCaption: "DevFest Cloud Hanoi 2023",
   gallery: [
-    "/devfest-cloud-2024/gallery/1.jpg",
-    "/devfest-cloud-2024/gallery/10.jpg",
-    "/devfest-cloud-2024/gallery/12.jpg",
-    "/devfest-cloud-2024/gallery/4.jpg",
-    "/devfest-cloud-2024/gallery/5.jpg",
-    "/devfest-cloud-2024/gallery/9.jpg",
-    "/devfest-cloud-2024/gallery/3.jpg",
-    "/devfest-cloud-2024/gallery/11.jpg",
-    "/devfest-cloud-2024/gallery/7.jpg",
+    { src: "/devfest-cloud-2024/gallery/1.jpg", alt: "The GDG Cloud Hanoi logo sculpture on a stand beside the stage" },
+    { src: "/devfest-cloud-2024/gallery/10.jpg", alt: "Attendees seated in a wood-panelled auditorium" },
+    { src: "/devfest-cloud-2024/gallery/12.jpg", alt: "Attendees listening from their seats, one with a laptop on their lap" },
+    { src: "/devfest-cloud-2024/gallery/4.jpg", alt: "Leaflets and stickers laid out on a table next to a QR code" },
+    { src: "/devfest-cloud-2024/gallery/5.jpg", alt: "Attendees near a booth, one taking a photo of a screen with a phone" },
+    { src: "/devfest-cloud-2024/gallery/9.jpg", alt: "Group photo on stage in front of the Google Cloud @devfest Hanoi 2023 screen" },
+    { src: "/devfest-cloud-2024/gallery/3.jpg", alt: "Six people, some holding gift bags, in front of the Google Cloud @devfest Hanoi 2023 screen" },
+    { src: "/devfest-cloud-2024/gallery/11.jpg", alt: "Attendees around a booth table with stickers and leaflets, one reaching across it" },
+    { src: "/devfest-cloud-2024/gallery/7.jpg", alt: "A crowded booth area with attendees around the tables" },
   ],
   teamTitle: "Core Team",
   team: [
@@ -233,10 +266,9 @@ export const devfestCloud2024 = {
       socialLinks: ["https://www.linkedin.com/in/luongph151/"],
     },
   ],
+  // Only what the shared footer does not already link to.
   footer: {
     socials: [
-    {"network": "facebook", "href": "https://www.facebook.com/GDGCloudHanoi"},
-    {"network": "linkedin", "href": "https://www.linkedin.com/company/gdgcloudhanoi"},
     {"network": "x", "href": "https://x.com/GDGCloudHanoi"},
     {"network": "instagram", "href": "https://www.instagram.com/gdg.cloudhanoi/"},
     {"network": "youtube", "href": "https://www.youtube.com/@GDGCloudHanoi"},
@@ -245,7 +277,7 @@ export const devfestCloud2024 = {
     {
       category: "About",
       links: [
-        { label: "GDG Cloud Hanoi", href: "https://gdgcloudhanoi.dev/" },
+        { label: "GDG Cloud Hanoi", href: "/" },
         { label: "GDG", href: "https://developers.google.com/community/gdg" },
         {
           label: "DevFest",
@@ -256,11 +288,9 @@ export const devfestCloud2024 = {
     {
       category: "Support",
       links: [
-        { label: "Facebook", href: "https://www.facebook.com/GDGCloudHanoi" },
         { label: "Email", href: "mailto:hello@gdgcloudhanoi.dev" },
       ],
     },
   ] satisfies { category: string; links: Link[] }[],
-    copyright: "© 2024 All rights reserved.",
   },
 };

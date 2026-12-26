@@ -17,17 +17,16 @@
     "home": "Trang chủ",
     "hero": {
       "title": "Build with AI Cloud Hanoi 2025",
-      "description": "Build with AI Hanoi 2025 mang đến cơ hội học hỏi và thực hành xây dựng các ứng dụng AI tiên tiến, dưới sự hướng dẫn của các chuyên gia đầu ngành.",
+      "description": "Build with AI Hanoi 2025 đã mang đến cơ hội học hỏi và thực hành xây dựng các ứng dụng AI tiên tiến, dưới sự hướng dẫn của các chuyên gia đầu ngành.",
       "thumbnailAlt": "Video Giới thiệu",
-      "countdownStartsIn": "Sự kiện sẽ bắt đầu sau",
-      "countdownEndsIn": "Sự kiện sẽ kết thúc sau",
       "watchVideo": "Recap Video"
     },
+    "photosCaption": "Ảnh từ Build with AI 2024",
     "faqSection": {
       "title": "Hỏi đáp",
       "q1": {
         "title": "Làm sao để nhận Google Cloud credit?",
-        "step1": "Truy cập vào đường liên kết trygcp.dev để nhận credit (BTC sẽ cung cấp đường dẫn cụ thể trong sự kiện).",
+        "step1": "Truy cập vào đường liên kết trygcp.dev để nhận credit (BTC đã cung cấp đường dẫn cụ thể trong sự kiện).",
         "step2": "Đăng nhập vào tài khoản Google của bạn sau đó chọn \"CLICK HERE TO ACCESS YOUR CREDIT\".",
         "step3": "Chấp nhận điều khoản và điều kiện sau đó nhấn tiếp tục là hoàn tất.",
         "step4": {
@@ -44,13 +43,13 @@
         "step2": "Chọn \"Create API key\".",
         "step3": "Chọn Google Cloud Project (hoặc tạo mới nếu chưa có). Sau đó nhấn Create.",
         "step4": "Lưu lại API key để sử dụng trong các bài lab.",
-        "imageAlt": "Google AI Studio"
+        "imageAlt": "Google AI Studio với nút Create API key được khoanh đỏ"
       },
       "q3": {
         "title": "Làm sao cài API Key trong Google Colab Notebook?",
         "step1": "Chọn mục Secret (hình chìa khoá) trong Google Colab.",
         "step2": "Enable biến cần dùng và điền giá trị cho biến đó.",
-        "imageAlt": "Notebook"
+        "imageAlt": "Mục Secrets trong Google Colab, đã bật quyền truy cập cho API key"
       },
       "contact": {
         "prefix": "Bạn còn câu hỏi? Hãy liên hệ BTC qua email",
