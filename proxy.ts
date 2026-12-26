@@ -1,5 +1,6 @@
 import { after, type NextRequest, NextResponse, userAgent } from "next/server";
 
+import { decodeCursor } from "@/lib/album-cursor";
 import { postSlugs } from "@/lib/blog-slugs";
 import { isDatabaseConfigured } from "@/lib/db/config";
 import { countClick, findLink, type ShortLink } from "@/lib/db/links";
@@ -38,6 +39,8 @@ async function hasPhoto(pathname: string): Promise<boolean> {
   if (photoFiles.has(pathname)) return true;
   // Route handlers, with a 404 of their own.
   if (pathname === "/photos/feed" || /^\/photos\/download\/[^/]+$/.test(pathname)) return true;
+  const cursor = /^\/photos\/after\/([^/]+)$/.exec(pathname)?.[1];
+  if (cursor) return decodeCursor(cursor) !== null;
   const id = pathname.slice("/photos/".length);
   if (!isPhotoId(id)) return false;
   if (!isDatabaseConfigured()) return staticIds.has(id);

@@ -170,10 +170,12 @@ describe("proxy", () => {
     for (const id of [photoId(2), photoId(3), photos[0].id, "x", "download", `${photoId(1)}/x`]) {
       expect([id, outcome(await get(`/photos/${id}`))]).toEqual([id, 404]);
     }
-    for (const path of ["/photos/feed", "/photos/download/x", photos[0].src]) {
+    const later = `/photos/after/none_${photoId(1)}`;
+    for (const path of ["/photos/feed", "/photos/download/x", photos[0].src, later]) {
       expect([path, outcome(await get(path))]).toEqual([path, "next"]);
     }
     expect(outcome(await get("/photos/unknown.webp"))).toBe(404);
+    expect(outcome(await get("/photos/after/x"))).toBe(404);
     expect(outcome(await get("/blog/unknown"))).toBe(404);
   });
 
