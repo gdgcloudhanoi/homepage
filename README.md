@@ -49,8 +49,12 @@ To try a production build with it, set `MEDIA_DIR_IN_PRODUCTION=true` for `pnpm 
 - `lib/album.ts` is what pages use. `lib/db/` holds every query and is the only place that may import `mongodb`; a test checks it.
 - The source is chosen by `MONGODB_URI` when a request arrives, so one build serves both. When it is set and the database fails, the site says so and never shows the 20 photos as if they were the album.
 - **Caching:** album data is kept for a minute with `"use cache"`, and what `proxy.ts` needs for a minute in `lib/ttl-cache.ts`, because `"use cache"` has no effect there. Failures are not kept.
+- **Pages:** `/`, `/photos` and `/photos/<id>` are rendered when they are requested and in one piece, so that the photos show without JavaScript. The blog posts are prerendered, and only the photos above the title come later.
+- **The home page** shows the pinned photos. It waits at most 1.5 seconds for them, then uses the ones the instance read last, for up to an hour, or leaves them out. It never falls back to the 20 photos when there is a database, because one of them may have been hidden.
+- **When the database cannot be reached**, queries fail at once for 3 seconds before one tries again.
 - **Several instances:** both caches are in the memory of one instance. Each instance reads the database for itself, at most once a minute per query, and two instances can differ for up to a minute. `revalidateTag("album")` would only reach the instance it runs on. If that gets too expensive, set a shared `cacheHandlers.default` in `next.config.ts`; the code stays the same.
 - **Photo files** (`/media/<id>`, `/media/<id>/thumb`, `/photos/download/<id>`) may stay in a browser or CDN for an hour. After that they are checked again, which costs a small read of the database and no transfer. So a hidden photo is gone within about an hour, or at once if the CDN is purged.
+- **Image sizes:** photos of the database are never resized by `next/image`: tiles use the 640px copy and the viewer the large one. The optimizer's cache keeps what it has when it cannot read the original again, so a hidden photo would stay in it. `images.localPatterns` in `next.config.ts` refuses them. The files in `public/` do go through it.
 - **Short links** (`/s/<key>`) are never cached outside, so that edits, expiry and the count work, also for a 308.
 
 ## Production
