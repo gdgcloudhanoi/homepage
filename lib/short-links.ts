@@ -33,7 +33,10 @@ export function parseTarget(target: string, base: string): URL | null {
   if (!isPath && !/^https?:\/\/[^/]/i.test(target)) return null;
   if (!URL.canParse(target, base)) return null;
   const url = new URL(target, base);
-  if (isPath && url.origin !== new URL(base).origin) return null;
+  const site = new URL(base);
+  if (isPath && url.origin !== site.origin) return null;
+  // `/.//host` parses to the path `//host`, and Next sends an address of this site as its path.
+  if (url.host === site.host && url.pathname.startsWith("//")) return null;
   return url;
 }
 
