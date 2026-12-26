@@ -55,6 +55,8 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
   const [answer, setAnswer] = useState<RegistrationState>();
   const [errors, setErrors] = useState(() => errorsOf(posted));
   const [isPending, startTransition] = useTransition();
+  // `isPending` is only known after the next rendering, and two submissions can come before it.
+  const isSending = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLHeadingElement & HTMLDivElement>(null);
 
@@ -74,11 +76,12 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
 
   function submit(submission: React.SyntheticEvent<HTMLFormElement>) {
     submission.preventDefault();
-    if (isPending) return;
+    if (isPending || isSending.current) return;
     const form = new FormData(submission.currentTarget);
     const values = readRegistration(form);
     const { errors } = checkRegistration(values);
     if (errors) return show({ status: "invalid", errors, values });
+    isSending.current = true;
     startTransition(async () => {
       let next: RegistrationState;
       try {
@@ -87,6 +90,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
         // No connection, or a new version of the site that does not know this page's action.
         next = { status: "unavailable", values };
       }
+      isSending.current = false;
       startTransition(() => show(next));
     });
   }
