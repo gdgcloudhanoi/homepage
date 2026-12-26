@@ -10,7 +10,16 @@ const googleSans = Google_Sans({
   subsets: ["latin", "vietnamese"],
   variable: "--font-sans",
   adjustFontFallback: false,
-  fallback: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+  // The first one is in globals.css.
+  fallback: [
+    "Google Sans Fallback",
+    "ui-sans-serif",
+    "system-ui",
+    "-apple-system",
+    "Segoe UI",
+    "Roboto",
+    "sans-serif",
+  ],
 });
 
 export async function RootDocument({
