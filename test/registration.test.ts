@@ -361,6 +361,14 @@ describe("the event on trial", () => {
     expect(logs).toEqual([]);
   });
 
+  it("stays open while that database does not answer", async () => {
+    trial("mongodb://127.0.0.1:9/x?retryWrites=false");
+    // The first one finds out, and after it queries fail at once for a moment.
+    expect((await send({}, "devfest-cloud-2026")).status).toBe("unavailable");
+    expect((await send({}, "devfest-cloud-2026")).status).toBe("unavailable");
+    expect(logs.join()).not.toContain("is ignored");
+  });
+
   it("is ignored with any other database, or none, and the log says why once", async () => {
     for (const uri of [
       "",

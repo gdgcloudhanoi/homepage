@@ -81,7 +81,8 @@ export const startSession = () => getClient().startSession();
  */
 export function isLocalDatabase(): boolean {
   try {
-    const { hosts, srvHost, proxyHost } = getClient().options;
+    // A client that never connects: the shared one is refused for a moment after an outage.
+    const { hosts, srvHost, proxyHost } = new MongoClient(requireDatabaseUri(), clientOptions).options;
     const isLocal = ({ host }: { host?: string }) => host === "localhost" || host === "127.0.0.1";
     return !srvHost && !proxyHost && hosts.length > 0 && hosts.every(isLocal);
   } catch {
