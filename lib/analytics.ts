@@ -195,9 +195,12 @@ export async function startAnalytics() {
 
   const dataLayer: unknown[] = ((window as { dataLayer?: unknown[] }).dataLayer ??= []);
   const send: Gtag = function () {
-    // gtag.js only accepts the Arguments object, not an array.
-    // eslint-disable-next-line prefer-rest-params
-    dataLayer.push(arguments);
+    // gtag.js puts a function of its own in place of `push`. When that fails, only the numbers do.
+    try {
+      // It only accepts the Arguments object, not an array.
+      // eslint-disable-next-line prefer-rest-params
+      dataLayer.push(arguments);
+    } catch {}
   };
   send("consent", "default", consentSettings());
   send("js", new Date());

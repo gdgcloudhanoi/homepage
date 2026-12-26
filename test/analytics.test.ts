@@ -147,6 +147,18 @@ describe("gtag.js", () => {
     expect(calls("event")).toEqual([]);
   });
 
+  it("does not break the page when gtag.js fails on what it is sent", async () => {
+    const { analytics } = await open();
+    await analytics.startAnalytics();
+    const { dataLayer } = window as { dataLayer?: unknown[] };
+    dataLayer!.push = () => { throw new Error("gtag.js broke"); };
+    expect(() => analytics.trackPageView()).not.toThrow();
+    expect(() => analytics.track("photo_view")).not.toThrow();
+    // The question goes away too.
+    expect(() => analytics.setConsent(false)).not.toThrow();
+    expect(analytics.isAskingConsent()).toBe(false);
+  });
+
   it("does not break the page when this site does not answer", async () => {
     const { analytics, scripts } = await open();
     vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
