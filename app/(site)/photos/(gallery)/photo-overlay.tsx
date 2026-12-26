@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useThumbnails } from "@/components/tile-image";
 import { PhotoViewer } from "@/components/ui/photo-viewer";
@@ -27,6 +27,15 @@ export function openPhoto({ href }: GalleryPhoto) {
 
 const number = new Intl.NumberFormat("vi-VN");
 
+const never = () => () => {};
+/** Whether this is rendered for the HTML of the document, or to take it over. */
+const useIsInDocument = () =>
+  useSyncExternalStore(
+    never,
+    () => false,
+    () => true,
+  );
+
 /** The viewer while the address is that of a photo. */
 export function PhotoOverlay({
   tile,
@@ -47,6 +56,11 @@ export function PhotoOverlay({
   const id = pathname.startsWith(`${photosPage.path}/`)
     ? pathname.slice(photosPage.path.length + 1)
     : undefined;
+  // The photo a document was opened for. The viewer hides a photo that has a small copy until it has
+  // loaded, which takes JavaScript, so this one shows by itself and saves the copy. Those beside it
+  // get theirs once the scripts are there.
+  const isInDocument = useIsInDocument();
+  const [firstId] = useState(isInDocument ? id : undefined);
   const loaded = album?.pages.flat() ?? [];
   const inAlbum = id ? findPhoto(loaded, id) : undefined;
   // A photo further down the album is shown alone, or with its group: its neighbours are not here,
@@ -92,7 +106,10 @@ export function PhotoOverlay({
     return failed && id && album ? <Unavailable>Chưa mở được ảnh này.</Unavailable> : null;
   }
 
-  const withThumbnail = (item: GalleryPhoto) => ({ ...item, thumbnail: thumbnail(item) });
+  const withThumbnail = (item: GalleryPhoto) => ({
+    ...item,
+    thumbnail: isInDocument || item.id === firstId ? undefined : thumbnail(item),
+  });
   const list = inAlbum ? loaded : tile ? [tile] : [];
 
   return (
@@ -128,6 +145,8 @@ export function PhotoOverlay({
           {...image}
           alt={alt}
           fill
+          // The photos on both sides wait for the one on screen and for the scripts.
+          fetchPriority={image.fetchPriority ?? "low"}
           unoptimized={zoomed || !isResizable(image.src)}
           // The width the photo is drawn at, below the viewer's 56px bar.
           sizes={`min(100vw, calc((100vh - 56px) * ${width / height}))`}

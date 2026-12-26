@@ -9,6 +9,7 @@ import { PhotoMosaic } from "@/components/ui/photo-mosaic";
 import { Spinner } from "@/components/ui/spinner";
 import { photosPage } from "@/content/photos";
 import type { GalleryPhoto } from "@/lib/gallery";
+import { cn } from "@/lib/utils";
 
 import { useAlbum } from "./album";
 import { openPhoto } from "./photo-overlay";
@@ -52,6 +53,10 @@ const GridPage = memo(function GridPage({
 export function PhotoGrid() {
   const { album, status, loadMore } = useAlbum();
   const isOpen = usePathname() !== photosPage.path;
+  // On the page of a photo the viewer covers the grid, whose photos would only delay the one that
+  // was asked for. Once the grid has been seen, it stays as it is behind the viewer.
+  const [isCovered, setIsCovered] = useState(isOpen);
+  if (isCovered && !isOpen) setIsCovered(false);
   const [autoLeft, setAutoLeft] = useState(AUTO_PAGES);
   const list = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLDivElement>(null);
@@ -113,9 +118,17 @@ export function PhotoGrid() {
   return (
     <div className="@container">
       {/* As far apart as the tiles of a mosaic. */}
-      <div ref={list} className="flex flex-col gap-0.5 @xl:gap-1">
+      <div
+        ref={list}
+        // Browsers don't load lazy images in there. Without JavaScript the grid is below the photo.
+        className={cn(
+          "flex flex-col gap-0.5 @xl:gap-1",
+          isCovered &&
+            "[html:has([data-slot=photo-viewer])_&]:[content-visibility:hidden] noscript:[content-visibility:visible]!",
+        )}
+      >
         {pages.map((photos, index) => (
-          <GridPage key={photos[0].id} photos={photos} eager={index ? 0 : 1} />
+          <GridPage key={photos[0].id} photos={photos} eager={index || isCovered ? 0 : 1} />
         ))}
       </div>
 
