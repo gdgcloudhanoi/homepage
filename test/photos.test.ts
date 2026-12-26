@@ -226,6 +226,10 @@ describe("the queries", () => {
       expect(plan.stages, JSON.stringify(entry.command.filter)).not.toContain("COLLSCAN");
       expect(plan.stages).not.toContain("SORT");
       used.add(plan.index ?? "_id_");
+      // The index gives this order here even when the query does not ask for all of it.
+      if (plan.index === "capturedAt_-1__id_-1") {
+        expect(Object.fromEntries(entry.command.sort)).toEqual({ capturedAt: -1, _id: -1 });
+      }
       // Reading a page must not walk through the pages before it, only through the photos taken at
       // the very time of the cursor: 60 here, one or two in a real album.
       if (entry.name === "find") expect(plan.examined).toBeLessThanOrEqual(PAGE_SIZE + 1 + 60);
