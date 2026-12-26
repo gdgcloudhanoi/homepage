@@ -18,7 +18,6 @@ import { NoticeBar } from "@/components/ui/notice-bar";
 import { PhotoMosaic } from "@/components/ui/photo-mosaic";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
-import { devfestCloud2026 } from "@/content/devfest-cloud-2026";
 import { about, blogSection, eventsSection, faqSection, hero, notice, stats } from "@/content/home";
 import { photos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
@@ -83,8 +82,7 @@ export default function Home() {
             <EventRow
               key={event.href}
               {...event}
-              // The older events have no page yet.
-              linkComponent={event.href === devfestCloud2026.path ? Link : PendingLink}
+              linkComponent={Link}
             />
           ))}
         </ul>
