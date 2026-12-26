@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { Google_Sans } from "next/font/google";
 
+import { CookieBanner } from "@/components/cookie-consent";
 import type { AppLocale } from "@/i18n/config";
 import "@/app/globals.css";
 
@@ -26,6 +27,7 @@ export async function RootDocument({
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider locale={lang} messages={messages}>
           {children}
+          <CookieBanner />
         </NextIntlClientProvider>
       </body>
     </html>

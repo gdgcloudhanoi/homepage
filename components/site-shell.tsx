@@ -1,3 +1,4 @@
+import { CookieSettings } from "@/components/cookie-consent";
 import { LegalRow, SiteFooter } from "@/components/ui/site-footer";
 import { footerLinks, site } from "@/content/site";
 import type { AppLocale } from "@/i18n/config";
@@ -30,7 +31,9 @@ export function SiteShell({
         </main>
         <SiteFooter links={footerLinks} />
       </div>
-      <LegalRow className="mb-20">{legal}</LegalRow>
+      <LegalRow className="mb-20" actions={<CookieSettings />}>
+        {legal}
+      </LegalRow>
     </>
   );
 }
