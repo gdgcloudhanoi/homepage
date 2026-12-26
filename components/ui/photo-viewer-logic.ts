@@ -116,10 +116,15 @@ export const photoKey = ({ id, src }: { id?: string; src: string }) => id ?? src
 
 /** A tile and the other photos of its group, or null when it stands alone. */
 export function groupOf<Photo extends Grouped>(tile: Photo): Photo[] | null {
-  const others = ((tile.group ?? []) as readonly Photo[]).filter(
-    (member) => photoKey(member) !== photoKey(tile)
-  )
-  return others.length > 0 ? [tile, ...others] : null
+  if (!tile.group?.length) return null
+  const keys = new Set([photoKey(tile)])
+  const members = [tile]
+  for (const member of tile.group as readonly Photo[]) {
+    if (keys.has(photoKey(member))) continue
+    keys.add(photoKey(member))
+    members.push(member)
+  }
+  return members.length > 1 ? members : null
 }
 
 export type Place<Photo> = {
@@ -134,25 +139,68 @@ export type Place<Photo> = {
 /**
  * Finds a photo, group members included. Paging goes through the photos of a
  * group and then on to the next tile; backwards it enters a group at its end.
+ *
+ * A photo counts only where it comes first. Pages of a growing album overlap,
+ * and paging to a repeat would stay in place or jump back.
  */
 export function placeOf<Photo extends Grouped>(
   photos: readonly Photo[],
   key: string
 ): Place<Photo> | null {
+  const seen = new Set<string>()
+  let previous: Photo | null = null
+  let place: Place<Photo> | null = null
   for (let index = 0; index < photos.length; index++) {
     const group = groupOf(photos[index])
-    const members = group ?? [photos[index]]
-    const at = members.findIndex((member) => photoKey(member) === key)
-    if (at < 0) continue
-    const before = photos[index - 1]
-    return {
-      photo: members[at],
-      index,
-      group,
-      previous:
-        members[at - 1] ?? (before && (groupOf(before)?.at(-1) ?? before)) ?? null,
-      next: members[at + 1] ?? photos[index + 1] ?? null,
+    for (const photo of group ?? [photos[index]]) {
+      const photoId = photoKey(photo)
+      if (seen.has(photoId)) continue
+      seen.add(photoId)
+      if (place) return { ...place, next: photo }
+      if (photoId === key) place = { photo, index, group, previous, next: null }
+      previous = photo
     }
   }
-  return null
+  return place
+}
+
+/** Whether to load the next page: few tiles are left, or only repeats of earlier ones. */
+export const nearEnd = (
+  { index, next }: { index: number; next: unknown },
+  count: number
+) => !next || index >= count - LOAD_AHEAD
+
+/**
+ * Loads one page at a time. When asked again during a load, it calls `onAgain`
+ * once that load has settled, also after a failure.
+ */
+export function pageLoader({
+  onLoading,
+  onAgain,
+}: {
+  onLoading: (loading: boolean) => void
+  onAgain: () => void
+}) {
+  let loading = false
+  let again = false
+  return async (request: () => unknown) => {
+    if (loading) {
+      again = true
+      return
+    }
+    const result = request()
+    if (!(result instanceof Promise)) return
+    loading = true
+    again = false
+    onLoading(true)
+    try {
+      await result
+    } catch {
+      // The app reports it. Moving on, or the next button, tries again.
+    } finally {
+      loading = false
+      onLoading(false)
+      if (again) onAgain()
+    }
+  }
 }

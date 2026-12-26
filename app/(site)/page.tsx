@@ -18,25 +18,22 @@ import { PhotoMosaic } from "@/components/ui/photo-mosaic";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { about, blogSection, eventsSection, faqSection, hero, notice, stats } from "@/content/home";
-import { photos } from "@/lib/photos";
+import { getPinnedTiles } from "@/lib/album";
+import { toGalleryPhoto } from "@/lib/gallery";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const mosaicPhotos = photos.map(({ id, src, width, height, alt }) => ({
-  id,
-  src,
-  width,
-  height,
-  alt: alt.vi,
-  href: `/photos/${id}`,
-  // Tiles crop portrait photos the most: keep the upper part, where the faces are.
-  position: height > width ? "50% 25%" : undefined,
-}));
+// Rendered when it is requested, in one piece: the photos have to show without JavaScript, which a
+// Suspense boundary would need. getPinnedTiles answers from memory nearly always, and never waits
+// long.
+export const instant = false;
 
-export default function Home() {
+export default async function Home() {
+  const pinned = (await getPinnedTiles()).map(toGalleryPhoto);
+
   return (
     <>
       <NoticeBar label={notice.label} href={notice.href} linkComponent={Link} />
@@ -58,12 +55,14 @@ export default function Home() {
         </a>
       </Section>
 
-      <PhotoMosaic
-        photos={mosaicPhotos}
-        eager={1}
-        linkComponent={Link}
-        renderImage={(image, { id }) => <TileImage {...image} photoId={id} />}
-      />
+      {pinned.length > 0 && (
+        <PhotoMosaic
+          photos={pinned}
+          eager={1}
+          linkComponent={Link}
+          renderImage={(image, { id, thumb }) => <TileImage {...image} src={thumb} photoId={id} />}
+        />
+      )}
 
       <StatGroup>
         {stats.map((stat) => (

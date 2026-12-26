@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PhotoPreview } from "@/components/photo-preview";
 import { NoticeBar } from "@/components/ui/notice-bar";
 import { FacebookIcon, GitHubIcon, InstagramIcon, LinkedInIcon, XIcon } from "@/components/ui/social";
 import { site } from "@/content/site";
@@ -90,6 +91,8 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
           hrefLang={translation.meta.lang}
         />
       )}
+
+      {meta.photos && <PhotoPreview lang={meta.lang} />}
 
       <article className="px-6 py-12 lg:px-20 lg:py-16">
         <header className="border-b border-border pb-8">

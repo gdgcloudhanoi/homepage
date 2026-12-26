@@ -61,6 +61,8 @@
   "blog": {
     "home": "Trang chủ",
     "index": "Blog",
-    "otherLanguage": "Read this article in English"
+    "otherLanguage": "Read this article in English",
+    "album": "Xem album ảnh",
+    "photoCount": "{count, number} ảnh"
   }
 }
