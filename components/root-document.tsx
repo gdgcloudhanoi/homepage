@@ -3,6 +3,7 @@ import { getMessages } from "next-intl/server";
 import { Google_Sans } from "next/font/google";
 
 import { CookieBanner } from "@/components/cookie-consent";
+import { PageFrame } from "@/components/page-frame";
 import type { AppLocale } from "@/i18n/config";
 import "@/app/globals.css";
 
@@ -27,7 +28,7 @@ export async function RootDocument({
       <body>
         <NextIntlClientProvider locale={lang} messages={messages}>
           {/* The banner is not in here: the room it takes would move the footer of a short page. */}
-          <div className="flex min-h-svh flex-col">{children}</div>
+          <PageFrame>{children}</PageFrame>
           <CookieBanner />
         </NextIntlClientProvider>
       </body>
