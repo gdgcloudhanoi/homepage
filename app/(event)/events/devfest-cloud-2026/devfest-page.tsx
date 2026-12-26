@@ -142,14 +142,13 @@ export function DevfestPage({
 
       <Section
         id="register"
-        // The gutter is in px, so that large text leaves the form and the ticket their width.
+        // The gutter is in px, so that large text leaves the form and the ticket their width. The
+        // form goes below when large text leaves the first column too narrow to read.
         className={
-          form
-            ? "grid grid-cols-[minmax(0,1fr)] gap-12 px-[24px] lg:grid-cols-[minmax(0,1fr)_480px] lg:px-20"
-            : undefined
+          form ? "flex flex-col gap-12 px-[24px] lg:flex-row lg:flex-wrap lg:px-20" : undefined
         }
       >
-        <div className="min-w-0">
+        <div className={form ? "min-w-0 lg:flex-[1_0_16rem]" : "min-w-0"}>
           <SectionLabel>{event.registerTitle}</SectionLabel>
           <p className="max-w-md text-body">{wording.text}</p>
 
@@ -160,7 +159,7 @@ export function DevfestPage({
             ))}
           </ul>
         </div>
-        {form}
+        {form && <div className="min-w-0 lg:w-[480px]">{form}</div>}
       </Section>
     </>
   );
