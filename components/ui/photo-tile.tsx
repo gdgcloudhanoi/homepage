@@ -90,7 +90,7 @@ function PhotoTile({
       {...(isLink ? { href } : { type: "button" })}
       className={cn(
         // The focus ring is an overlay: an inset ring on the tile itself would be hidden by the photo.
-        "relative block min-h-0 min-w-0 scroll-mt-24 overflow-hidden bg-secondary outline-none after:pointer-events-none after:absolute after:inset-0 focus-visible:after:border-2 focus-visible:after:border-ring focus-visible:after:ring-1 focus-visible:after:ring-background focus-visible:after:ring-inset",
+        "relative block min-h-0 min-w-0 scroll-mt-24 overflow-hidden bg-secondary outline-none after:pointer-events-none after:absolute after:inset-0 forced-colors:after:forced-color-adjust-none focus-visible:after:border-2 focus-visible:after:border-ring focus-visible:after:ring-1 focus-visible:after:ring-background focus-visible:after:ring-inset forced-colors:focus-visible:after:border-[CanvasText] forced-colors:focus-visible:after:ring-[Canvas]",
         className
       )}
       {...props}

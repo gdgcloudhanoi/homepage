@@ -113,7 +113,8 @@ function TicketCard({
           {qr && (
             <>
               <Tear side />
-              <div className="flex flex-col items-center justify-center gap-2 p-6 break-inside-avoid @2xl/ticket:w-72">
+              {/* Large text widens the padding, but not below 200px for the code: a small one is hard to scan. */}
+              <div className="flex flex-col items-center justify-center gap-2 px-[clamp(0px,(100cqw-200px)/2,--spacing(6))] py-6 break-inside-avoid @2xl/ticket:w-72">
                 {qr}
                 {qrCaption && (
                   <p className="text-center text-caption text-muted-foreground">{qrCaption}</p>

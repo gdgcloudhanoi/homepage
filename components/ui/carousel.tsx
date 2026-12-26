@@ -152,7 +152,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 // Opaque in dark mode too, because the buttons sit on photos.
 const navClassName =
-  "absolute inset-y-0 my-auto touch-manipulation rounded-full focus-visible:ring-offset-0 data-disabled:cursor-default data-disabled:text-ash noscript:hidden dark:bg-background dark:hover:bg-muted dark:data-disabled:hover:bg-background"
+  "absolute inset-y-0 my-auto touch-manipulation rounded-full focus-visible:ring-offset-0 forced-colors:focus-visible:-outline-offset-2 data-disabled:cursor-default data-disabled:text-ash noscript:hidden dark:bg-background dark:hover:bg-muted dark:data-disabled:hover:bg-background"
 
 function CarouselPrevious({
   className,

@@ -23,7 +23,7 @@ function NoticeBar({
         rel: "noopener noreferrer",
       })}
       className={cn(
-        "group/notice-bar flex items-center justify-center gap-2 border-b border-border bg-muted px-6 py-2.5 text-center text-caption text-body outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:px-20 dark:text-foreground",
+        "group/notice-bar flex items-center justify-center gap-2 border-b border-border bg-muted px-6 py-2.5 text-center text-caption text-body outline-none focus-visible:outline-hidden forced-colors:focus-visible:-outline-offset-2 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:px-20 dark:text-foreground",
         className
       )}
       {...props}

@@ -33,7 +33,7 @@ function SubmitButton({
       // Keeps the focus on the button while the action runs.
       focusableWhenDisabled={pending}
       className={cn(
-        "data-disabled:cursor-not-allowed data-disabled:bg-secondary data-disabled:text-ash!",
+        "data-disabled:cursor-not-allowed data-disabled:bg-secondary data-disabled:text-ash! forced-colors:data-disabled:text-[GrayText]!",
         className
       )}
       {...props}
