@@ -12,7 +12,7 @@ export const photoAlts: readonly string[] = [
   "Một hàng người cầm túi quà đứng trên sân khấu DevFest Cloud Hanoi 2024",
   "Nhóm người đứng và ngồi thành hai hàng sau bộ chữ GDG Cloud Hanoi",
   "Khán phòng ghế màu cam với màn hình trình chiếu ở phía trước",
-  "Người tham dự đứng quanh các bàn trưng bày tại khu check-in",
+  "Người tham dự đứng quanh các bàn trưng bày",
   "Bốn người ngồi trò chuyện trên sân khấu Google Cloud @ DevFest Hanoi 2023",
   "Người trình bày cầm micro đứng cạnh bục, nhìn về phía khán phòng",
   "Khán giả ngồi kín các hàng ghế trong hội trường",
