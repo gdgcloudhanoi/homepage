@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 }
 
 const crumbClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function Page({ params }: PageProps<"/blog/[slug]">) {
   const post = getPost((await params).slug);
@@ -128,7 +128,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex rounded-sm p-1.5 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex rounded-sm p-1.5 outline-none hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Icon className="size-4" />
                       </a>

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 const linkClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 // Rows of people: as many columns as fit, fewer when the reader enlarges the text.
 const peopleGrid =
@@ -243,7 +243,7 @@ export default async function Page() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${member.name} on ${name}`}
-                          className="flex rounded-sm p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex rounded-sm p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <Icon aria-hidden className="size-5" />
                         </a>

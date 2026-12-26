@@ -71,7 +71,7 @@ function Block({
     <Link
       href={photosPage.path}
       className={cn(
-        "group @container block border-b border-border outline-none [--columns:3] [--gap:2px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:[--columns:7] sm:[--gap:4px]",
+        "group @container block border-b border-border outline-none [--columns:3] [--gap:2px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:[--columns:7] sm:[--gap:4px]",
         className,
       )}
     >

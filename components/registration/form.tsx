@@ -134,8 +134,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
       onChange={correct}
       // The messages are ours, with and without JavaScript.
       noValidate
-      // Forced colours take away the borders and rings that show the focus.
-      className="flex min-w-0 flex-col gap-6 forced-colors:[&_:focus-visible]:outline-2 forced-colors:[&_:focus-visible]:outline-solid"
+      className="flex min-w-0 flex-col gap-6"
     >
       <input type="hidden" name={eventField} value={event.id} />
       {/* For programs only. Not drawn at all, and marked for the password managers that fill a
@@ -250,7 +249,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
             href="https://gdg.community.dev/participation-terms/"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Điều khoản tham gia GDG
           </a>
@@ -267,7 +266,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
       <SubmitButton
         pending={isPending}
         pendingLabel="Đang gửi, bạn chờ một chút"
-        className="h-auto min-h-9 max-w-full self-start motion-reduce:[&_[data-slot=spinner]]:animate-none"
+        className="h-auto min-h-9 max-w-full self-start"
       >
         {isPending ? "Đang đăng ký…" : "Đăng ký"}
       </SubmitButton>
@@ -277,7 +276,7 @@ export function RegistrationForm({ event }: { event: TicketEvent }) {
 
 const Star = () => <span aria-hidden> *</span>;
 
-/** Without role="alert": several can appear at once, and the focus goes to the first one's field. */
+/** Not an alert: the focus goes to the first wrong field, which reads its message as a description. */
 const ErrorLine = ({ name, error }: { name: RegistrationField; error?: string }) => (
   <FieldError id={errorId(name)} role={undefined}>
     {error}
@@ -341,8 +340,6 @@ function RadioGroup({
             value={option.value}
             required
             hint={option.hint}
-            // The hint goes below a label that has no room beside it.
-            className={option.hint && "flex-wrap"}
             defaultChecked={value === option.value}
             {...errorProps(name, error)}
           >

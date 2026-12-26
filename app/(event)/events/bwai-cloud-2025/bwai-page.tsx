@@ -17,7 +17,7 @@ import type { AppLocale } from "@/i18n/config";
 import { breadcrumbs, event as eventData } from "@/lib/structured-data";
 
 const linkClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 const answerLink = "[&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-ring";
 

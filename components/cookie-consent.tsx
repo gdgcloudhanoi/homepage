@@ -66,7 +66,7 @@ export function CookieSettings() {
       }}
       // Keeps its place until it is known whether it is needed, so that the text beside it stays.
       className={cn(
-        "rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "rounded-sm outline-none hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         !isAvailable && "invisible",
       )}
     >

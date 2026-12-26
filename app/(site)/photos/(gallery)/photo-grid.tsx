@@ -151,12 +151,7 @@ export function PhotoGrid() {
           >
             {isLoading && (
               // The text beside it and the status above say the same.
-              <Spinner
-                role="presentation"
-                aria-label={undefined}
-                aria-hidden
-                className="motion-reduce:animate-none"
-              />
+              <Spinner role="presentation" aria-label={undefined} aria-hidden />
             )}
             {isLoading ? "Đang tải thêm ảnh" : status === "failed" ? "Thử lại" : "Tải thêm ảnh"}
           </Button>

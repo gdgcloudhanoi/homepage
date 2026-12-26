@@ -3,7 +3,7 @@ import Link from "next/link";
 import { photosPage } from "@/content/photos";
 
 const linkClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function PhotosBreadcrumb({ inAlbum = false }: { inAlbum?: boolean }) {
   return (
