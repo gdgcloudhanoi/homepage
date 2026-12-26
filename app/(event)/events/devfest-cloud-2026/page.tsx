@@ -62,7 +62,7 @@ export default function Page() {
             </Link>
           </nav>
           <Badge className="h-auto whitespace-normal">{event.hero.badge}</Badge>
-          <h1 className="mt-4 text-[28px] leading-normal font-bold text-balance wrap-break-word md:text-display">
+          <h1 className="mt-4 text-[1.75rem] leading-normal font-bold text-balance wrap-break-word md:text-display">
             {event.hero.title}
           </h1>
           <p className="mt-2 max-w-xl text-body">{event.hero.subtitle}</p>
@@ -117,11 +117,6 @@ export default function Page() {
 
       <Section>
         <SectionLabel>{event.faqTitle}</SectionLabel>
-        {/* Without JavaScript no answer can be opened, so show them all. */}
-        <noscript>
-          {/* In `theme`, an earlier layer than the reset that hides [hidden] with !important. */}
-          <style>{`@layer theme { [data-slot="accordion-content"][hidden] { display: block !important; } }`}</style>
-        </noscript>
         {/* Keeps closed answers in the HTML, for search engines and find in page. */}
         <Accordion hiddenUntilFound className="border-t border-border">
           {event.faqs.map(({ question, answer }) => (

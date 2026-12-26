@@ -21,6 +21,7 @@ import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { devfestCloud2026 } from "@/content/devfest-cloud-2026";
 import { about, blogSection, eventsSection, faqSection, hero, notice, stats } from "@/content/home";
 import { photos } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -44,7 +45,7 @@ export default function Home() {
 
       <Section className="border-t-0 py-16 lg:py-24">
         <Badge>{hero.badge}</Badge>
-        <h1 className="mt-4 text-[28px] leading-normal font-bold text-balance md:text-display">
+        <h1 className="mt-4 text-[1.75rem] leading-normal font-bold text-balance md:text-display">
           {hero.title}
         </h1>
         <p className="mt-2 max-w-xl text-body">{hero.description}</p>
@@ -53,9 +54,7 @@ export default function Home() {
           target="_blank"
           rel="noopener noreferrer"
           // Wraps instead of overflowing when the reader enlarges the text.
-          className={buttonVariants({
-            className: "mt-8 h-auto min-h-9 max-w-full text-center whitespace-normal",
-          })}
+          className={cn(buttonVariants(), "mt-8 h-auto min-h-9 max-w-full text-center whitespace-normal")}
         >
           {hero.cta.label}
         </a>

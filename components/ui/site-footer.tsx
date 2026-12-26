@@ -48,7 +48,7 @@ function SiteFooter({
               target: "_blank",
               rel: "noopener noreferrer",
             })}
-            className="block py-8 transition-colors hover:bg-muted"
+            className="block py-8 outline-ring transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             {label}
             {meta && (

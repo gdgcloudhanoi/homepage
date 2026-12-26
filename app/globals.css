@@ -130,11 +130,11 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --font-heading: var(--font-sans);
-  --text-display: 38px;
+  --text-display: 2.375rem;
   --text-display--line-height: 1.5;
-  --text-caption: 14px;
+  --text-caption: 0.875rem;
   --text-caption--line-height: 2;
-  --text-code: 15px;
+  --text-code: 0.9375rem;
   --text-code--line-height: 1.5;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: var(--radius);

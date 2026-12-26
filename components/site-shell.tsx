@@ -28,10 +28,7 @@ export function SiteShell({
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
-        <SiteFooter
-          links={footerLinks}
-          className="[&_a]:focus-visible:outline-2 [&_a]:focus-visible:-outline-offset-2 [&_a]:focus-visible:outline-ring"
-        />
+        <SiteFooter links={footerLinks} />
       </div>
       <LegalRow className="mb-20">{legal}</LegalRow>
     </>

@@ -39,7 +39,7 @@ function AccordionTrigger({
       >
         {/* As wide as the panel's indent, so the answer lines up with the question. */}
         <span aria-hidden className="w-4 shrink-0">
-          <span className="group-aria-expanded/accordion-trigger:hidden">
+          <span className="group-aria-expanded/accordion-trigger:hidden noscript:invisible">
             +
           </span>
           <span className="hidden group-aria-expanded/accordion-trigger:inline">
@@ -63,6 +63,16 @@ function AccordionContent({
       className="text-body dark:text-foreground"
       {...props}
     >
+      {/* Without JavaScript nothing can open the answer, so show it if it is in the HTML
+          (hiddenUntilFound or keepMounted). Tailwind hides [hidden] with !important in its base
+          layer, and only an earlier layer, theme, overrides that. */}
+      <noscript>
+        <style>
+          {
+            "@layer theme{[data-slot=accordion-content][hidden]{display:block!important}}"
+          }
+        </style>
+      </noscript>
       <div
         className={cn(
           "pb-4 pl-4 wrap-break-word [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
