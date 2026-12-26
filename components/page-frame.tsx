@@ -45,6 +45,17 @@ export function PageFrame({ children }: { children: React.ReactNode }) {
     page.removeAttribute("tabindex");
   }, [pathname]);
 
+  // The browser adds an entry to the history for a link to #main or #register, and Next knows nothing
+  // of it: going back to it later would change the address and leave the other page on the screen.
+  // Setting the same address again makes Next save its state there.
+  useEffect(() => {
+    const adopt = ({ state }: PopStateEvent) => {
+      if (state === null) history.replaceState(null, "", location.href);
+    };
+    addEventListener("popstate", adopt);
+    return () => removeEventListener("popstate", adopt);
+  }, []);
+
   return (
     // On paper, browsers lay out the pages of a flex column wrongly: its last rows cover others.
     <div ref={frame} className="flex min-h-svh flex-col print:block">
