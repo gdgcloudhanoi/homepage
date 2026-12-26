@@ -51,13 +51,13 @@ describe("the mail server", () => {
   it("gets no password and no mail when it does not offer TLS", async () => {
     const mails: FakeMail[] = [];
     const smtp = await startSmtp({ onMail: (mail) => mails.push(mail) });
-    // The loopback exception goes by the name, and this name is not on the list.
-    for (const [name, value] of Object.entries({ ...remote, SMTP_ENDPOINT: "127.0.0.2" })) {
+    // The loopback exception goes by the name. This one reaches the server and is not on the list.
+    for (const [name, value] of Object.entries({ ...remote, SMTP_ENDPOINT: "::ffff:127.0.0.1" })) {
       vi.stubEnv(name, value);
     }
     vi.stubEnv("SMTP_PORT", String(smtp.port));
     await expect(sendMail({ to: "a@example.com", subject: "x", text: "x", html: "x" })).rejects.toThrow(
-      /^the mail was not sent: E/,
+      /^the mail was not sent: ETLS/,
     );
     expect(mails).toEqual([]);
     await smtp.close();

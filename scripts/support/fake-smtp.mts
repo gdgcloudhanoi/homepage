@@ -64,6 +64,7 @@ export async function startSmtp({
           inData = true;
           say("354 End data with <CR><LF>.<CR><LF>");
         } else if (/^QUIT/i.test(line)) socket.end("221 2.0.0 Bye\r\n");
+        else if (/^STARTTLS/i.test(line)) say("502 5.5.1 Not supported");
         else say("250 2.0.0 Ok");
       }
     });
