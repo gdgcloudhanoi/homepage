@@ -28,13 +28,15 @@ function subscribe(listener: () => void) {
 
 /** Returns the small copy of a photo, or the one a tile has loaded. */
 export function useThumbnails() {
-  useSyncExternalStore(
+  const current = useSyncExternalStore(
     subscribe,
     () => version,
     () => 0,
   );
+  // At 0 nothing, even when a tile has loaded before React took over the viewer: the HTML from the
+  // server has no such image, and hydrating with one fails.
   return ({ id, thumb }: { id: string; thumb: string }) =>
-    isResizable(thumb) ? thumbnails.get(id) : thumb;
+    isResizable(thumb) ? (current ? thumbnails.get(id) : undefined) : thumb;
 }
 
 /** The image of a photo tile. Fills its parent. */
