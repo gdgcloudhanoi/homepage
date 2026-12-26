@@ -100,7 +100,9 @@ export function DevfestPage({
           <h1 className="mt-4 text-[1.75rem] leading-normal font-bold text-balance wrap-break-word md:text-display">
             {event.hero.title}
           </h1>
-          <p className="mt-2 max-w-xl text-body">{event.hero.subtitle}</p>
+          <p lang="en" className="mt-2 max-w-xl text-body">
+            {event.hero.subtitle}
+          </p>
           <ul className="mt-6 flex flex-wrap gap-x-6">
             {event.hero.facts.map((fact) => (
               <CheckRow key={fact} description={fact} className="py-1" />
@@ -132,7 +134,7 @@ export function DevfestPage({
         <Agenda items={event.agenda} columns={event.agendaColumns} />
       </Section>
 
-      <StatGroup>
+      <StatGroup className="break-inside-avoid">
         {event.stats.map((stat) => (
           <StatTile key={stat.label} value={stat.value} label={stat.label} />
         ))}

@@ -28,7 +28,7 @@ export async function SiteShell({
 
       {/* TODO: <SiteHeader /> from @gdgcloudhanoi/site-header goes here, full width above the frame. */}
 
-      <div className="mx-auto flex w-full max-w-frame flex-1 flex-col border-border lg:border-x lg:border-b">
+      <div className="mx-auto flex w-full max-w-frame flex-1 flex-col border-border lg:border-x lg:border-b print:block">
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>

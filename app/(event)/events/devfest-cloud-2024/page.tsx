@@ -128,7 +128,7 @@ export default async function Page() {
         <p className="max-w-2xl text-body">{about.text}</p>
       </Section>
 
-      <StatGroup>
+      <StatGroup className="break-inside-avoid">
         {about.stats.map((stat) => (
           <StatTile
             key={stat.label}
@@ -160,7 +160,7 @@ export default async function Page() {
         </SectionLabel>
         <ul className={peopleGrid}>
           {event.speakers.map((speaker) => (
-            <li key={speaker.name} className="min-w-0 wrap-break-word">
+            <li key={speaker.name} className="min-w-0 break-inside-avoid wrap-break-word">
               {/* The name is right below, so the portrait adds nothing to read out. */}
               <Image
                 src={speaker.photo}
@@ -199,7 +199,7 @@ export default async function Page() {
           {event.gallery.map(({ src, alt }, index) => (
             <li
               key={src}
-              className="relative aspect-2048/1365 bg-muted text-caption first:col-span-2 lg:first:col-span-1"
+              className="relative aspect-2048/1365 break-inside-avoid bg-muted text-caption first:col-span-2 lg:first:col-span-1"
             >
               <Image
                 src={src}
@@ -221,7 +221,7 @@ export default async function Page() {
         </SectionLabel>
         <ul className={peopleGrid}>
           {event.team.map((member) => (
-            <li key={member.name} className="min-w-0 wrap-break-word">
+            <li key={member.name} className="min-w-0 break-inside-avoid wrap-break-word">
               <Image
                 src={member.photo}
                 alt=""

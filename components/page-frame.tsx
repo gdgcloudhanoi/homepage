@@ -46,7 +46,8 @@ export function PageFrame({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div ref={frame} className="flex min-h-svh flex-col">
+    // On paper, browsers lay out the pages of a flex column wrongly: its last rows cover others.
+    <div ref={frame} className="flex min-h-svh flex-col print:block">
       {children}
     </div>
   );
