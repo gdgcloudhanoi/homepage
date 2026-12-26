@@ -2,6 +2,8 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { devfestCloud2026 } from "./content/devfest-cloud-2026";
+
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
@@ -9,6 +11,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Exactly the DevFest 2026 carousel files (host, path and query), nothing else in the bucket.
+    remotePatterns: devfestCloud2026.carousel.map((src) => new URL(src)),
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -10,6 +10,7 @@ import { devfestCloud2024 } from "../content/devfest-cloud-2024.ts";
 import { devfestCloud2026 } from "../content/devfest-cloud-2026.ts";
 import * as siteContent from "../content/site.ts";
 import { type PostMeta, postMetaSchema } from "../lib/blog-schema.ts";
+import { postSlugs } from "../lib/blog-slugs.ts";
 import { photos } from "../lib/photos.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -72,8 +73,9 @@ for (const name of readdirSync(path.join(root, "posts"))) {
   const post = await evaluate(read(`posts/${name}`).toString(), runtime);
   metas.set(path.basename(name, ".mdx"), postMetaSchema.parse(post.metadata));
 }
+// proxy.ts answers 404 for any post URL that is not in this list.
+assert.deepEqual([...postSlugs].sort(), [...metas.keys()].sort(), "lib/blog-slugs.ts and posts/ differ");
 for (const [slug, meta] of metas) {
-  assert.ok(read("lib/blog.ts").includes(`toPost("${slug}"`), `${slug} is not listed in lib/blog.ts`);
   if (!meta.translation) continue;
   const other = metas.get(meta.translation);
   assert.equal(other?.translation, slug, `${slug}: translation does not point back`);

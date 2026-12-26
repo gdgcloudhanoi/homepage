@@ -1,4 +1,5 @@
-import { PendingLink } from "@/components/pending-link";
+import Link from "next/link";
+
 import { getPostPairs, type Post } from "@/lib/blog";
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
@@ -12,19 +13,19 @@ const languageNames = { vi: "Tiếng Việt", en: "English" };
 
 function PostLink({ post }: { post: Post }) {
   return (
-    <PendingLink
+    <Link
       href={`/blog/${post.slug}`}
       lang={post.meta.lang}
       hrefLang={post.meta.lang}
       className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
     >
       {post.meta.title}
-    </PendingLink>
+    </Link>
   );
 }
 
 /** Every article once, in Vietnamese when it exists, with a link to its other version. */
-export function BlogList() {
+export function BlogList({ headingLevel: Heading = "h3" }: { headingLevel?: "h2" | "h3" }) {
   return (
     <ul className="border-t border-border">
       {getPostPairs().map(({ vi, en }) => {
@@ -40,9 +41,9 @@ export function BlogList() {
               {" · "}
               {meta.author}
             </p>
-            <h3 className="font-medium">
+            <Heading className="font-medium">
               <PostLink post={post} />
-            </h3>
+            </Heading>
             <p lang={meta.lang} className="mt-1 max-w-2xl text-body">
               {meta.description}
             </p>

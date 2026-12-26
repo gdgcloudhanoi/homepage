@@ -58,5 +58,10 @@
         "telegram": "Telegram"
       }
     }
+  },
+  "blog": {
+    "home": "Home",
+    "index": "Blog",
+    "otherLanguage": "Đọc bài viết này bằng tiếng Việt"
   }
 }

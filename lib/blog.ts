@@ -4,6 +4,7 @@ import type { AppLocale } from "@/i18n/config";
 import * as faceSearchEn from "@/posts/building-a-face-search-photo-app-with-mediapipe-and-firebase.mdx";
 import * as faceSearchVi from "@/posts/xay-dung-ung-dung-tim-kiem-anh-chup-bang-khuon-mat-voi-mediapip-va-firebase.mdx";
 import { type PostMeta, postMetaSchema } from "./blog-schema";
+import { type PostSlug, postSlugs } from "./blog-slugs";
 
 export type { PostMeta };
 
@@ -14,11 +15,13 @@ function toPost(slug: string, file: { default: MDXContent }): Post {
   return { slug, meta, Content: file.default };
 }
 
-// The slugs are public URLs (/blog/<slug>): keep them, including the spelling.
-export const posts: readonly Post[] = [
-  toPost("xay-dung-ung-dung-tim-kiem-anh-chup-bang-khuon-mat-voi-mediapip-va-firebase", faceSearchVi),
-  toPost("building-a-face-search-photo-app-with-mediapipe-and-firebase", faceSearchEn),
-];
+// A slug in postSlugs without its file here is a type error.
+const files: Record<PostSlug, { default: MDXContent }> = {
+  "xay-dung-ung-dung-tim-kiem-anh-chup-bang-khuon-mat-voi-mediapip-va-firebase": faceSearchVi,
+  "building-a-face-search-photo-app-with-mediapipe-and-firebase": faceSearchEn,
+};
+
+export const posts: readonly Post[] = postSlugs.map((slug) => toPost(slug, files[slug]));
 
 export function getPost(slug: string): Post | undefined {
   return posts.find((post) => post.slug === slug);

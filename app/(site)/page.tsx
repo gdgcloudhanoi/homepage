@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 import { BlogList } from "@/components/blog-list";
 import { FaqAnswer } from "@/components/faq-answer";
@@ -17,6 +18,7 @@ import { NoticeBar } from "@/components/ui/notice-bar";
 import { PhotoMosaic } from "@/components/ui/photo-mosaic";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
+import { devfestCloud2026 } from "@/content/devfest-cloud-2026";
 import { about, blogSection, eventsSection, faqSection, hero, notice, stats } from "@/content/home";
 import { photos } from "@/lib/photos";
 
@@ -79,7 +81,12 @@ export default function Home() {
         </SectionLabel>
         <ul className="border-t border-border">
           {eventsSection.items.map((event) => (
-            <EventRow key={event.href} {...event} linkComponent={PendingLink} />
+            <EventRow
+              key={event.href}
+              {...event}
+              // The older events have no page yet.
+              linkComponent={event.href === devfestCloud2026.path ? Link : PendingLink}
+            />
           ))}
         </ul>
       </Section>
