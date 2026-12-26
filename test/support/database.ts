@@ -11,6 +11,11 @@ export const photoIndexes: { key: Record<string, 1 | -1>; unique?: true; sparse?
   { key: { name: 1 } },
 ];
 
+export const registrationIndexes: typeof photoIndexes = [
+  { key: { eventId: 1, email: 1 }, unique: true },
+  { key: { eventId: 1, createdAt: -1, _id: -1 } },
+];
+
 /** A connection of the tests, apart from the one under test. */
 export const admin = new MongoClient(process.env.MONGODB_URI!, { ignoreUndefined: true });
 
@@ -27,6 +32,18 @@ export async function fill(data: { photos?: Document[]; links?: Document[] }) {
 }
 
 export type Command = { name: string; collection: string; command: Document };
+
+/** The events given, and nothing else of what a registration writes. */
+export async function resetRegistrations(events: { _id: string; registrationCount: number }[]) {
+  const db = admin.db();
+  for (const name of ["events", "registrations", "emails", "rate_limits"]) {
+    await db.collection(name).deleteMany({});
+  }
+  await db.collection<{ _id: string }>("events").insertMany(events);
+  for (const { key, ...options } of registrationIndexes) {
+    await db.collection("registrations").createIndex(key, options);
+  }
+}
 
 /** Every command the client under test sends from now on, but not its housekeeping. */
 export function record(client: MongoClient): Command[] {

@@ -17,6 +17,41 @@ export const operations = {
 
 export type CollectionName = keyof typeof operations;
 
+/** Fields without a value are `undefined`, which the client leaves out of the document. */
+export type RegistrationDocument = {
+  _id: string;
+  eventId: string;
+  email: string;
+  name: string;
+  phone?: string;
+  birthYear?: number;
+  company?: string;
+  title?: string;
+  linkedin?: string;
+  gender?: string;
+  role?: string;
+  level?: string;
+  topics: string[];
+  laptop?: boolean;
+  question?: string;
+  terms: boolean;
+  updates: boolean;
+  createdAt: Date;
+};
+
+export type EmailDocument = {
+  _id: string;
+  kind: "registration";
+  to: string;
+  eventId: string;
+  subject: string;
+  text: string;
+  html: string;
+  messageId?: string;
+  response?: string;
+  sentAt: Date;
+};
+
 /** Only the fields that queries here name. Documents are checked with Zod after reading. */
 type Documents = {
   photos: {
@@ -29,8 +64,8 @@ type Documents = {
   };
   links: { _id: string; clicks: number };
   events: { _id: string; registrationCount: number };
-  registrations: { _id: string };
-  emails: { _id: string };
+  registrations: RegistrationDocument;
+  emails: EmailDocument;
   rate_limits: { _id: string; scope: string; count: number; expiresAt: Date };
 };
 

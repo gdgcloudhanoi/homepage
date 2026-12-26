@@ -5,8 +5,13 @@ export class DatabaseError extends Error {
   override name = "DatabaseError";
 }
 
-// The driver repeats a connection string it cannot read.
-const redact = (text: string) => text.replace(/mongodb(\+srv)?:\/\/\S+/gi, "[MONGODB_URI]");
+// The driver repeats a connection string it cannot read, and the server the values that a unique
+// index refused.
+const redact = (text: string) =>
+  text
+    .replace(/mongodb(\+srv)?:\/\/\S+/gi, "[MONGODB_URI]")
+    .replace(/dup key:[^]*/i, "dup key")
+    .replace(/[^\s"'<>]+@[^\s"'<>]+/g, "[email]");
 
 /**
  * Runs one operation on the database. It does not log a failure: Next logs whatever leaves a
