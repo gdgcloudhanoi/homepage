@@ -28,7 +28,7 @@ export const bwaiCloud2025 = {
     {
       src: "/bwai-cloud-2025/featured/featured_1.jpg",
       alt: {
-        en: "Group photo of all attendees below a Build with AI 2024 screen",
+        en: "Group photo of attendees below a Build with AI 2024 screen",
         vi: "Ảnh tập thể người tham dự dưới màn hình Build with AI 2024",
       },
     },
