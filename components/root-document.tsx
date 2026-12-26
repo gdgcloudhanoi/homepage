@@ -24,9 +24,10 @@ export async function RootDocument({
 
   return (
     <html lang={lang} className={`${googleSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+      <body>
         <NextIntlClientProvider locale={lang} messages={messages}>
-          {children}
+          {/* The banner is not in here: the room it takes would move the footer of a short page. */}
+          <div className="flex min-h-svh flex-col">{children}</div>
           <CookieBanner />
         </NextIntlClientProvider>
       </body>
