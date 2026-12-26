@@ -1,4 +1,5 @@
-import { PendingLink } from "@/components/pending-link";
+import Link from "next/link";
+
 import { site } from "@/content/site";
 
 // Addresses written out in the answers, and where they lead.
@@ -21,9 +22,9 @@ export function FaqAnswer({ text }: { text: string }) {
     if (!href) return part;
     if (href.startsWith("/")) {
       return (
-        <PendingLink key={part} href={href}>
+        <Link key={part} href={href}>
           {part}
-        </PendingLink>
+        </Link>
       );
     }
     return (
