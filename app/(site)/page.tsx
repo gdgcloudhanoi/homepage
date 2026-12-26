@@ -105,7 +105,7 @@ export default function Home() {
           {faqSection.items.map(({ question, answer }) => (
             <AccordionItem key={question} value={question}>
               <AccordionTrigger>{question}</AccordionTrigger>
-              <AccordionContent>
+              <AccordionContent className="[&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-ring">
                 <FaqAnswer text={answer} />
               </AccordionContent>
             </AccordionItem>

@@ -17,7 +17,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
-        <SiteFooter links={footerLinks} />
+        <SiteFooter
+          links={footerLinks}
+          className="[&_a]:focus-visible:outline-2 [&_a]:focus-visible:-outline-offset-2 [&_a]:focus-visible:outline-ring"
+        />
       </div>
       <LegalRow className="mb-20">{site.name}</LegalRow>
     </>

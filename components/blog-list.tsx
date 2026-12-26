@@ -10,13 +10,13 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 
 const languageNames = { vi: "Tiếng Việt", en: "English" };
 
-function PostLink({ post, className }: { post: Post; className?: string }) {
+function PostLink({ post }: { post: Post }) {
   return (
     <PendingLink
       href={`/blog/${post.slug}`}
       lang={post.meta.lang}
       hrefLang={post.meta.lang}
-      className={className}
+      className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
     >
       {post.meta.title}
     </PendingLink>
@@ -41,7 +41,7 @@ export function BlogList() {
               {meta.author}
             </p>
             <h3 className="font-medium">
-              <PostLink post={post} className="underline underline-offset-4" />
+              <PostLink post={post} />
             </h3>
             <p lang={meta.lang} className="mt-1 max-w-2xl text-body">
               {meta.description}
@@ -49,7 +49,7 @@ export function BlogList() {
             {translation && (
               <p className="mt-3">
                 <span className="text-muted-foreground">{languageNames[translation.meta.lang]}: </span>
-                <PostLink post={translation} className="underline underline-offset-4" />
+                <PostLink post={translation} />
               </p>
             )}
           </li>
