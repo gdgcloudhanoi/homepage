@@ -22,6 +22,8 @@ Nothing else is needed. Without a database the site shows the 20 photos of `lib/
 | `pnpm test`                       | Needs the local database container, and empties `gdgcloudhanoi_test_homepage` in it. `MONGODB_TEST_URI` names another one |
 | `pnpm build`                      | Never opens the database                                          |
 
+`test/pages.test.ts` starts the last build and reads the metadata, headings and ids of every page. Run `pnpm build` before `pnpm test`; without a build it is skipped.
+
 `test/contract.test.ts` compares the test data, the indexes, the choices of the registration form and the copied ticket code with the backend's own, when its repository is at `../backend` (or `BACKEND_DIR`). It is skipped otherwise.
 
 ## The album on your machine
@@ -50,6 +52,8 @@ To try a production build with it, set `MEDIA_DIR_IN_PRODUCTION=true` for `pnpm 
 - The source is chosen by `MONGODB_URI` when a request arrives, so one build serves both. When it is set and the database fails, the site says so and never shows the 20 photos as if they were the album.
 - **Caching:** album data is kept for a minute with `"use cache"`, and what `proxy.ts` needs for a minute in `lib/ttl-cache.ts`, because `"use cache"` has no effect there. Failures are not kept.
 - **Pages:** `/`, `/photos` and `/photos/<id>` are rendered when they are requested and in one piece, so that the photos show without JavaScript. The blog posts are prerendered, and only the photos above the title come later.
+- **The page of a photo** loads that photo first. The tiles behind it load once the viewer is closed.
+- **Pages a visitor has left** stay in the document, hidden, because of Cache Components. `components/page-frame.tsx` takes their ids away until they show again, so that `#main` or `#register` lead to the page on the screen, and lets Tab start at the top after a navigation. It also tells Next about links to such an id, or Back would not return to that page.
 - **The home page** shows the pinned photos. It waits at most 1.5 seconds for them, then uses the ones the instance read last, for up to an hour, or leaves them out. It never falls back to the 20 photos when there is a database, because one of them may have been hidden.
 - **When the database cannot be reached**, queries fail at once for 3 seconds before one tries again.
 - **Several instances:** both caches are in the memory of one instance. Each instance reads the database for itself, at most once a minute per query, and two instances can differ for up to a minute. `revalidateTag("album")` would only reach the instance it runs on. If that gets too expensive, set a shared `cacheHandlers.default` in `next.config.ts`; the code stays the same.
@@ -91,8 +95,25 @@ pnpm dev
 
 `pnpm dev:mailbox --refuse` and `--hang` show what happens when a mail does not go out.
 
+## Search engines and sharing
+
+- **`SITE_ENV=production`** is what makes a deployment the public site, and nothing else does: not the host, not the build. Without it every response has `X-Robots-Tag: noindex, nofollow`. `robots.txt` stays open there, because a crawler that may not open a page never sees that header.
+- **`app/sitemap.ts`** has the pages that are worth finding. A new page has to be added there and in `test/pages.test.ts`, which fails until it is.
+- **Photo pages** are not in the sitemap. Those without a description of their own, which is all but the 20 of `lib/photos.ts`, are `noindex`: they differ in nothing but the time.
+- **When the database is away**, `/photos` and the photo pages answer crawlers with 503, and visitors with the page that says so (200, `noindex`).
+- **Structured data** is in `lib/structured-data.ts`. It repeats what the page says and leaves out what is not known. `startsAt` and `endsAt` of an event are in its content, next to the text they repeat.
+
+## Analytics
+
+- **Where:** only at `gdgcloudhanoi.dev`, in a production build with `GA_MEASUREMENT_ID`. The browser asks `/measurement-id` for it after the page has loaded, so pages stay prerendered and one build serves every deployment. A change takes up to an hour to reach a browser that has the old answer.
+- **Consent** (`lib/analytics.ts`): everything is denied until a visitor agrees, and Google then only gets pings without cookies. Signals for ads are always denied. The answer is in `localStorage` under `analytics-consent`, the key of the old site.
+- **Addresses** are sent without their query, but for `utm_*`. A page that is opened with `?ticket=` never loads `gtag.js`, and neither do the pages opened from it by a link until the next full load. So opening a ticket is not counted.
+- **Events:** `track()` takes no names, addresses or text that a person typed. Each event names its page.
+- **In Google Analytics**, under Enhanced measurement of the web stream, turn off "Page changes based on browser history events", or pages are counted twice, and also "Site search" and "Form interactions". The first two would read the address by themselves.
+
 ## Production
 
+- `SITE_ENV=production`, or search engines may not list the site, and `GA_MEASUREMENT_ID`.
 - `MONGODB_URI` with `MONGODB-OIDC`, and `STORAGE_BUCKET`: see `.env.example`. Both sign in as the service account of the instance, through the metadata server; there is no key.
 - That account needs to read and write the database (`roles/datastore.user`), and to read the bucket (`roles/storage.objectViewer`).
 - For an event with registration: `TICKET_PRIVATE_KEY`, `SMTP_*` and `TRUSTED_PROXIES`. Its public key goes to the backend and cms first. A missing or wrong value does not stop the site, only registering, with a line in the log.

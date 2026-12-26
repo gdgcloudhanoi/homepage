@@ -1,10 +1,13 @@
+import { getTranslations } from "next-intl/server";
+
+import { CookieSettings } from "@/components/cookie-consent";
 import { LegalRow, SiteFooter } from "@/components/ui/site-footer";
 import { footerLinks, site } from "@/content/site";
 import type { AppLocale } from "@/i18n/config";
 
 const skipLabel = { vi: "Đến nội dung chính", en: "Skip to main content" };
 
-export function SiteShell({
+export async function SiteShell({
   lang = "vi",
   legal = site.name,
   children,
@@ -13,6 +16,7 @@ export function SiteShell({
   legal?: string;
   children: React.ReactNode;
 }) {
+  const t = await getTranslations({ locale: lang, namespace: "cookies" });
   return (
     <>
       <a
@@ -24,13 +28,15 @@ export function SiteShell({
 
       {/* TODO: <SiteHeader /> from @gdgcloudhanoi/site-header goes here, full width above the frame. */}
 
-      <div className="mx-auto flex w-full max-w-frame flex-1 flex-col border-border lg:border-x lg:border-b">
+      <div className="mx-auto flex w-full max-w-frame flex-1 flex-col border-border lg:border-x lg:border-b print:block">
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
         <SiteFooter links={footerLinks} />
       </div>
-      <LegalRow className="mb-20">{legal}</LegalRow>
+      <LegalRow className="mb-20" actions={<CookieSettings>{t("settings")}</CookieSettings>}>
+        {legal}
+      </LegalRow>
     </>
   );
 }

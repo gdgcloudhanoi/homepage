@@ -1,5 +1,6 @@
 import { after, type NextRequest, NextResponse, userAgent } from "next/server";
 
+import { photosPage } from "@/content/photos";
 import { decodeCursor } from "@/lib/album-cursor";
 import { postSlugs } from "@/lib/blog-slugs";
 import { isDatabaseConfigured } from "@/lib/db/config";
@@ -8,6 +9,7 @@ import { logDatabaseError } from "@/lib/db/errors";
 import { isShown } from "@/lib/db/photos";
 import { isPhotoId } from "@/lib/photo-id";
 import { photos } from "@/lib/photos";
+import { isPublicSite } from "@/lib/public-site";
 import { findRegistrationEvent, registrationStatus } from "@/lib/registration/window";
 import { parseKey, resolveLink } from "@/lib/short-links";
 import { TtlCache } from "@/lib/ttl-cache";
@@ -27,11 +29,21 @@ const shownPhotos = new TtlCache<boolean>(MINUTE, 5_000);
 const links = new TtlCache<ShortLink | null>(MINUTE, 1_000);
 
 export async function proxy(request: NextRequest) {
+  const response = await answer(request);
+  // Not in next.config.ts, whose headers are fixed when the site is built.
+  if (!isPublicSite()) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
+async function answer(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   if (pathname === "/s" || pathname.startsWith("/s/")) return shortLink(request);
   if (pathname.startsWith("/events/")) return eventPage(request);
-  const found = pathname.startsWith("/blog/") ? postPaths.has(pathname) : await hasPhoto(pathname);
-  return found ? NextResponse.next() : notFound(request);
+  if (pathname.startsWith("/blog/") && !postPaths.has(pathname)) return notFound(request);
+  if (pathname === photosPage.path || pathname.startsWith(`${photosPage.path}/`)) {
+    return photoPage(request);
+  }
+  return NextResponse.next();
 }
 
 const notFound = (request: NextRequest) =>
@@ -62,10 +74,31 @@ function eventPage(request: NextRequest) {
     // first files of the page have been requested.
     response.headers.set("Referrer-Policy", "no-referrer");
     response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex");
   }
   return response;
 }
 
+async function photoPage(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const { isBot } = userAgent(request);
+  try {
+    if (pathname !== photosPage.path) {
+      return (await hasPhoto(pathname)) ? NextResponse.next() : notFound(request);
+    }
+    // Any photo will do: this only finds out whether the database answers.
+    if (isBot && isDatabaseConfigured()) await isShownNow(photos[0].id);
+  } catch (error) {
+    logDatabaseError(error);
+    // A page cannot choose its status. A search engine that gets 200 would drop the address, for
+    // the `noindex` of a page without its photos, and with 503 it comes back later.
+    if (isBot) return unavailable("Album ảnh tạm thời chưa mở được.");
+  }
+  // Visitors get the page also then: it reads the album too, and says what is wrong.
+  return NextResponse.next();
+}
+
+/** Throws when the database does not answer. */
 async function hasPhoto(pathname: string): Promise<boolean> {
   if (photoFiles.has(pathname)) return true;
   // Route handlers, with a 404 of their own.
@@ -75,14 +108,20 @@ async function hasPhoto(pathname: string): Promise<boolean> {
   const id = pathname.slice("/photos/".length);
   if (!isPhotoId(id)) return false;
   if (!isDatabaseConfigured()) return staticIds.has(id);
-  try {
-    return await shownPhotos.get(id, () => isShown(id));
-  } catch (error) {
-    logDatabaseError(error);
-    // The page reads the album too, and says what is wrong.
-    return true;
-  }
+  return isShownNow(id);
 }
+
+const isShownNow = (id: string) => shownPhotos.get(id, () => isShown(id));
+
+const unavailable = (message: string) =>
+  new NextResponse(message, {
+    status: 503,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": "30",
+    },
+  });
 
 async function shortLink(request: NextRequest) {
   const segment = request.nextUrl.pathname.slice("/s/".length);
@@ -95,14 +134,7 @@ async function shortLink(request: NextRequest) {
     link = await links.get(key, () => findLink(key));
   } catch (error) {
     logDatabaseError(error);
-    return new NextResponse("Liên kết tạm thời chưa mở được. Bạn thử lại sau ít phút nhé.", {
-      status: 503,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-        "Retry-After": "30",
-      },
-    });
+    return unavailable("Liên kết tạm thời chưa mở được. Bạn thử lại sau ít phút nhé.");
   }
   const target = link && resolveLink(link, request.url);
   if (!target) return notFound(request);
@@ -130,6 +162,5 @@ function isVisit(request: NextRequest) {
   return !destination || destination === "document";
 }
 
-export const config = {
-  matcher: ["/blog/:slug+", "/events/:id", "/events/:id/live", "/photos/:path+", "/s", "/s/:key"],
-};
+// Everything but the files of the build, for the X-Robots-Tag of a preview.
+export const config = { matcher: ["/((?!_next/).*)"] };

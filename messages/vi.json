@@ -64,5 +64,13 @@
     "otherLanguage": "Read this article in English",
     "album": "Xem album ảnh",
     "photoCount": "{count, number} ảnh"
+  },
+  "cookies": {
+    "question": "Trang dùng Google Analytics để thống kê lượt truy cập. Khi chưa đồng ý, chỉ gửi thống kê ẩn danh, không lưu cookie.",
+    "accept": "Đồng ý",
+    "decline": "Từ chối",
+    "label": "Cookie",
+    "announcement": "Có câu hỏi về cookie ở cuối trang.",
+    "settings": "Tuỳ chọn cookie"
   }
 }

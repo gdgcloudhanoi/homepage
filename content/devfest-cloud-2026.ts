@@ -29,9 +29,14 @@ export type RegistrationWording = {
 
 const date = "Thứ Bảy, 31 tháng 10, 2026";
 const time = "13:00 - 17:30";
+const venue = { name: "Khách sạn Mövenpick Living West Hanoi", address: "21 Duy Tân, Cầu Giấy, Hà Nội" };
 
 export const devfestCloud2026 = {
   path: "/events/devfest-cloud-2026",
+  /** `date` and `time`, for search engines. */
+  startsAt: "2026-10-31T13:00:00+07:00",
+  endsAt: "2026-10-31T17:30:00+07:00",
+  venue,
   meta: {
     title: "DevFest Cloud Hanoi 2026",
     description: "Hội nghị Google Cloud và AI thường niên của GDG Cloud Hanoi. 13:00 - 17:30, Thứ Bảy, 31/10/2026 tại Mövenpick Living West Hanoi. Talk, codelab thực hành và networking.",
@@ -108,7 +113,7 @@ export const devfestCloud2026 = {
     { label: "Thời gian", value: time },
     {
       label: "Địa điểm",
-      value: "Khách sạn Mövenpick Living West Hanoi - 21 Duy Tân, Cầu Giấy, Hà Nội",
+      value: `${venue.name} - ${venue.address}`,
     },
   ],
   legal: "DevFest Cloud Hanoi 2026",

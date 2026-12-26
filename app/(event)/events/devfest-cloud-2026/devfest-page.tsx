@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FaqAnswer } from "@/components/faq-answer";
+import { JsonLd } from "@/components/json-ld";
+import { RegisterLink } from "@/components/registration/register-link";
 import {
   Accordion,
   AccordionContent,
@@ -17,7 +19,9 @@ import { Section, SectionLabel } from "@/components/ui/section";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { devfestCloud2026 as event, type RegistrationWording } from "@/content/devfest-cloud-2026";
 import { notice as recap } from "@/content/home";
-import type { RegistrationStatus } from "@/content/registration";
+import type { RegistrationEvent, RegistrationStatus } from "@/content/registration";
+import { site } from "@/content/site";
+import { breadcrumbs, event as eventData } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
 import { Gallery } from "./gallery";
@@ -29,10 +33,12 @@ const [firstFaq, ...otherFaqs] = event.faqs;
 
 export function DevfestPage({
   status,
+  window = null,
   ticket,
   form,
 }: {
   status: RegistrationStatus;
+  window?: RegistrationEvent["window"];
   /** The ticket of the visitor, above everything else. */
   ticket?: React.ReactNode;
   /** While people can register. */
@@ -48,6 +54,27 @@ export function DevfestPage({
 
   return (
     <>
+      <JsonLd
+        data={eventData({
+          name: event.meta.title,
+          description: event.meta.description,
+          path: event.path,
+          lang: "vi",
+          image: site.ogImage,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          venue: event.venue,
+          isFree: true,
+          registration: { status, window },
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs(
+          { name: "Trang chủ", path: "/" },
+          { name: event.hero.title, path: event.path },
+        )}
+      />
+
       <NoticeBar label={event.notice.label} href={event.notice.href} linkComponent={Link} />
 
       {ticket}
@@ -57,7 +84,7 @@ export function DevfestPage({
           <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted-foreground">
             <Link
               href="/"
-              className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               Trang chủ
             </Link>
@@ -73,16 +100,16 @@ export function DevfestPage({
           <h1 className="mt-4 text-[1.75rem] leading-normal font-bold text-balance wrap-break-word md:text-display">
             {event.hero.title}
           </h1>
-          <p className="mt-2 max-w-xl text-body">{event.hero.subtitle}</p>
+          <p lang="en" className="mt-2 max-w-xl text-body">
+            {event.hero.subtitle}
+          </p>
           <ul className="mt-6 flex flex-wrap gap-x-6">
             {event.hero.facts.map((fact) => (
               <CheckRow key={fact} description={fact} className="py-1" />
             ))}
           </ul>
           {wording.cta ? (
-            <a href="#register" className={ctaClass}>
-              {wording.cta}
-            </a>
+            <RegisterLink className={ctaClass}>{wording.cta}</RegisterLink>
           ) : (
             <Link href={recap.href} className={ctaClass}>
               {recap.label}
@@ -107,7 +134,7 @@ export function DevfestPage({
         <Agenda items={event.agenda} columns={event.agendaColumns} />
       </Section>
 
-      <StatGroup>
+      <StatGroup className="break-inside-avoid">
         {event.stats.map((stat) => (
           <StatTile key={stat.label} value={stat.value} label={stat.label} />
         ))}

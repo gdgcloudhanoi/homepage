@@ -100,7 +100,8 @@ function fillBand({ x, y, width }: Band, large: number, shift: number): MosaicTi
 function grid(count: number, preferred: number, widths: number[], widthCost: number): MosaicGrid {
   const lead: MosaicTile = { x: 0, y: 0, w: 3, h: 2 }
   if (count <= 0) return { columns: preferred, rows: 0, tiles: [] }
-  if (count === 1) return { columns: 3, rows: 2, tiles: [lead] }
+  // On a phone it takes the whole width. Wider, that is too large: it stays as big as among others.
+  if (count === 1) return { columns: preferred === 4 ? 3 : preferred, rows: 2, tiles: [lead] }
 
   // Few photos can't fill the preferred width, so the grid gets narrower or wider for them.
   const cost = ({ columns, large }: Candidate) =>

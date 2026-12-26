@@ -884,7 +884,7 @@ function Viewer<Photo extends ViewerPhoto>({
                       })
                     }}
                     className={cn(
-                      "relative size-12 shrink-0 overflow-hidden bg-surface-dark ring-on-dark transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:size-14 [@media(max-height:30rem)]:size-[min(2.5rem,15vh)]",
+                      "relative size-12 shrink-0 overflow-hidden bg-surface-dark ring-on-dark transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid motion-reduce:transition-none sm:size-14 [@media(max-height:30rem)]:size-[min(2.5rem,15vh)]",
                       current
                         ? "ring-2"
                         : "opacity-50 hover:opacity-100 focus-visible:opacity-100"

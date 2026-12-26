@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { PhotoPreview } from "@/components/photo-preview";
 import { NoticeBar } from "@/components/ui/notice-bar";
 import { FacebookIcon, GitHubIcon, InstagramIcon, LinkedInIcon, XIcon } from "@/components/ui/social";
 import { site } from "@/content/site";
-import type { AppLocale } from "@/i18n/config";
+import { type AppLocale, ogLocales } from "@/i18n/config";
 import { getPost, posts } from "@/lib/blog";
+import { postLanguages } from "@/lib/languages";
+import { blogPosting, breadcrumbs } from "@/lib/structured-data";
 
 const socialIcons = {
   github: GitHubIcon,
@@ -18,9 +21,9 @@ const socialIcons = {
   x: XIcon,
 };
 
-const locales: Record<AppLocale, { og: string; date: Intl.DateTimeFormat }> = {
-  vi: { og: "vi_VN", date: new Intl.DateTimeFormat("vi-VN", { dateStyle: "long", timeZone: "UTC" }) },
-  en: { og: "en_US", date: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }) },
+const dates: Record<AppLocale, Intl.DateTimeFormat> = {
+  vi: new Intl.DateTimeFormat("vi-VN", { dateStyle: "long", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }),
 };
 
 // See the note in layout.tsx; the page has to opt out too.
@@ -35,11 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   if (!post) notFound();
   const { slug, meta } = post;
   const url = `/blog/${slug}`;
-  const translation = meta.translation ? getPost(meta.translation) : undefined;
-  const versions = translation && {
-    [meta.lang]: url,
-    [translation.meta.lang]: `/blog/${translation.slug}`,
-  };
+  const languages = postLanguages(post);
 
   return {
     title: meta.title,
@@ -47,13 +46,13 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     authors: [{ name: meta.author }],
     alternates: {
       canonical: url,
-      // Vietnamese is the site's language, so it also answers for readers of any other one.
-      languages: versions && { ...versions, "x-default": versions.vi },
+      languages,
     },
     openGraph: {
       type: "article",
       siteName: site.name,
-      locale: locales[meta.lang].og,
+      locale: ogLocales[meta.lang],
+      alternateLocale: languages && ogLocales[meta.lang === "en" ? "vi" : "en"],
       url,
       title: meta.title,
       description: meta.description,
@@ -61,16 +60,15 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       authors: [meta.author],
       // Setting openGraph here drops the inherited app/opengraph-image.jpg.
       images: [
-        meta.image
-          ? { url: meta.image, alt: meta.title }
-          : { url: site.ogImage, width: 1200, height: 630, alt: meta.title },
+        // Both have this size: see lib/blog-schema.ts.
+        { url: meta.image ?? site.ogImage, width: 1200, height: 630, alt: meta.title },
       ],
     },
   };
 }
 
 const crumbClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function Page({ params }: PageProps<"/blog/[slug]">) {
   const post = getPost((await params).slug);
@@ -81,6 +79,15 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
 
   return (
     <>
+      <JsonLd data={blogPosting(post)} />
+      <JsonLd
+        data={breadcrumbs(
+          { name: t("home"), path: "/" },
+          { name: t("index"), path: "/blog" },
+          { name: meta.title, path: `/blog/${post.slug}` },
+        )}
+      />
+
       {translation && (
         // Written in the language it leads to.
         <NoticeBar
@@ -121,7 +128,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex rounded-sm p-1.5 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex rounded-sm p-1.5 outline-none hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Icon className="size-4" />
                       </a>
@@ -132,7 +139,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
             )}
             <span aria-hidden>·</span>
             <time dateTime={meta.publishedAt}>
-              {locales[meta.lang].date.format(new Date(meta.publishedAt))}
+              {dates[meta.lang].format(new Date(meta.publishedAt))}
             </time>
           </div>
         </header>

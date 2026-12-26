@@ -134,12 +134,52 @@ function FieldDescription({
   )
 }
 
+/** Every message on the page, with its text after the last commit. */
+const lastTexts = new WeakMap<Element, string | null>()
+
+/**
+ * Whether an error interrupts a screen reader, as `role="alert"` does. Of several that
+ * appear or change together, only the first visible one of the form.
+ */
+function useAlert(content: React.ReactNode) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const checked = React.useRef<string | null>(null)
+  const [alert, setAlert] = React.useState(true)
+
+  // Layout effects run once all messages of a commit are in the page, and before a screen
+  // reader sees them, so a role that goes away here is never announced.
+  React.useLayoutEffect(() => {
+    const text = ref.current?.textContent ?? null
+    if (text === checked.current) return
+    checked.current = text
+    if (!ref.current) return
+    const form = ref.current.closest("form")
+    const changed = Array.from(
+      (form ?? document).querySelectorAll('[data-slot="field-error-text"]')
+    ).filter(
+      (other) =>
+        other.closest("form") === form &&
+        lastTexts.get(other) !== other.textContent
+    )
+    // One in a closed part of the form can't be announced, so it doesn't silence the others.
+    const first =
+      changed.find((other) => other.getClientRects().length > 0) ?? changed[0]
+    setAlert(first === ref.current)
+  }, [content])
+  React.useEffect(() => {
+    if (ref.current) lastTexts.set(ref.current, ref.current.textContent)
+  })
+
+  return { ref, alert }
+}
+
 type FieldErrorValue = string | { message?: string } | null | undefined
 
 /**
  * Error messages of the surrounding Field, or of a form control or group that
  * is not in one. Renders nothing without any, and a list when there are several
- * different ones.
+ * different ones. When several fields get an error at once, only the first is an
+ * alert: move the focus to its control, which reads the message as its description.
  */
 function FieldError({
   className,
@@ -171,11 +211,14 @@ function FieldError({
     ))
 
   const inField = React.useContext(InField)
+  const { ref, alert } = useAlert(content)
 
   if (!content) return null
 
+  // A new element for a new role: screen readers announce an alert that is added.
+  const key = alert ? "alert" : "quiet"
   const shared = {
-    role: "alert",
+    role: alert ? "alert" : undefined,
     className: cn(
       "flex gap-2 text-caption leading-snug text-destructive",
       className
@@ -185,7 +228,14 @@ function FieldError({
         <span aria-hidden className="shrink-0 font-mono text-code leading-snug">
           [!]
         </span>
-        <div className="min-w-0">{content}</div>
+        <div
+          ref={ref}
+          // With a role of its own it is not one of those to choose from.
+          data-slot={"role" in props ? undefined : "field-error-text"}
+          className="min-w-0"
+        >
+          {content}
+        </div>
       </>
     ),
   }
@@ -196,6 +246,7 @@ function FieldError({
     delete rest.render
     return (
       <div
+        key={key}
         data-slot="field-error"
         style={typeof style === "function" ? undefined : style}
         {...shared}
@@ -206,6 +257,7 @@ function FieldError({
 
   return (
     <FieldPrimitive.Error
+      key={key}
       match
       data-slot="field-error"
       {...shared}

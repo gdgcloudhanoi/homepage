@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+
+import { Analytics } from "@/components/analytics";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -21,5 +23,10 @@ export const viewport: Viewport = { colorScheme: "light" };
 // <html> is rendered one level down (RootDocument), because an English article needs lang="en" and
 // a layout here cannot know which page it wraps.
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return children;
+  return (
+    <>
+      {children}
+      <Analytics />
+    </>
+  );
 }

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 function Marker({ off, on }: { off: string; on: string }) {
   const className =
-    "shrink-0 font-mono text-code leading-6 whitespace-pre text-foreground peer-disabled:text-ash forced-colors:peer-disabled:text-[GrayText] peer-aria-invalid:text-destructive group-data-invalid/options:text-destructive"
+    "shrink-0 font-mono text-code leading-6 whitespace-pre text-foreground peer-disabled:text-ash forced-colors:peer-disabled:text-[GrayText] peer-aria-invalid:text-destructive group-data-invalid/options:text-destructive forced-colors:peer-aria-invalid:underline forced-colors:group-data-invalid/options:underline"
   return (
     <>
       <span aria-hidden data-slot="option-mark" className={cn(className, "peer-checked:hidden")}>
@@ -30,7 +30,7 @@ function OptionMarker({
   ...props
 }: Omit<React.ComponentProps<"input">, "type"> & {
   type?: "checkbox" | "radio"
-  /** Short note on the right of the row. Part of the name of the input. */
+  /** Short note on the right, or below a label without room beside it. Part of the name of the input. */
   hint?: React.ReactNode
 }) {
   return (
@@ -43,12 +43,18 @@ function OptionMarker({
     >
       <input type={type} className="peer sr-only" {...props} />
       {type === "radio" ? <Marker off="( )" on="(*)" /> : <Marker off="[ ]" on="[x]" />}
-      <span className="min-w-0 wrap-anywhere">{children}</span>
-      {hint && (
-        <span data-slot="option-hint" className="ml-auto pl-2 text-right text-muted-foreground">
-          {hint}
-        </span>
-      )}
+      {/* The hint goes below a label that has no room beside it. */}
+      <span className="flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-2">
+        <span className="min-w-0 wrap-anywhere">{children}</span>
+        {hint && (
+          <span
+            data-slot="option-hint"
+            className="ml-auto min-w-0 text-right wrap-anywhere text-muted-foreground"
+          >
+            {hint}
+          </span>
+        )}
+      </span>
     </label>
   )
 }

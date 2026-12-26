@@ -202,3 +202,33 @@
     cursor: pointer;
   }
 }
+
+/* Arial with the measures of Google Sans, shown until that has loaded, so that lines rarely break
+   elsewhere afterwards and move the page. next/font has no measures of Google Sans to do this. */
+@font-face {
+  font-family: "Google Sans Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 99.2%;
+  ascent-override: 97.8%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Google Sans Fallback";
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 102.4%;
+  ascent-override: 94.7%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Google Sans Fallback";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 98.5%;
+  ascent-override: 98.5%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+}

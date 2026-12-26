@@ -8,16 +8,16 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { JsonLd } from "@/components/json-ld";
 import { CheckRow } from "@/components/ui/check-row";
 import { NoticeBar } from "@/components/ui/notice-bar";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { bwaiCloud2025 as event } from "@/content/bwai-cloud-2025";
 import type { AppLocale } from "@/i18n/config";
-
-import { paths } from "./metadata";
+import { breadcrumbs, event as eventData } from "@/lib/structured-data";
 
 const linkClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 const answerLink = "[&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-ring";
 
@@ -86,10 +86,27 @@ export async function BwaiPage({ locale }: { locale: AppLocale }) {
 
   return (
     <>
+      <JsonLd
+        data={eventData({
+          name: t("hero.title"),
+          description: t("hero.description"),
+          path: event.paths[locale],
+          lang: locale,
+          image: banner.src,
+          startsAt: event.startsAt,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs(
+          { name: t("home"), path: "/" },
+          { name: t("hero.title"), path: event.paths[locale] },
+        )}
+      />
+
       {/* Written in the language it leads to. */}
       <NoticeBar
         label={t(other)}
-        href={paths[other]}
+        href={event.paths[other]}
         linkComponent={Link}
         lang={other}
         hrefLang={other}

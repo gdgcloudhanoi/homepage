@@ -3,6 +3,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { Agenda } from "@/components/ui/agenda";
 import { CheckRow } from "@/components/ui/check-row";
 import { Section, SectionLabel } from "@/components/ui/section";
@@ -10,6 +11,7 @@ import { FacebookIcon, LinkedInIcon, XIcon } from "@/components/ui/social";
 import { StatGroup, StatTile } from "@/components/ui/stat-tile";
 import { devfestCloud2024 as event } from "@/content/devfest-cloud-2024";
 import { site } from "@/content/site";
+import { breadcrumbs, event as eventData } from "@/lib/structured-data";
 
 const { title, description, ogImage, icon } = event.meta;
 
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 const linkClass =
-  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 // Rows of people: as many columns as fit, fewer when the reader enlarges the text.
 const peopleGrid =
@@ -77,6 +79,22 @@ export default async function Page() {
 
   return (
     <>
+      <JsonLd
+        data={eventData({
+          name: event.name,
+          description: about.text,
+          path: event.path,
+          lang: "en",
+          image: ogImage,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          venue,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs({ name: t("Home"), path: "/" }, { name: event.name, path: event.path })}
+      />
+
       <Section className="border-t-0 py-16 lg:py-24">
         <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted-foreground">
           <Link href="/" className={linkClass}>
@@ -110,7 +128,7 @@ export default async function Page() {
         <p className="max-w-2xl text-body">{about.text}</p>
       </Section>
 
-      <StatGroup>
+      <StatGroup className="break-inside-avoid">
         {about.stats.map((stat) => (
           <StatTile
             key={stat.label}
@@ -142,7 +160,7 @@ export default async function Page() {
         </SectionLabel>
         <ul className={peopleGrid}>
           {event.speakers.map((speaker) => (
-            <li key={speaker.name} className="min-w-0 wrap-break-word">
+            <li key={speaker.name} className="min-w-0 break-inside-avoid wrap-break-word">
               {/* The name is right below, so the portrait adds nothing to read out. */}
               <Image
                 src={speaker.photo}
@@ -181,7 +199,7 @@ export default async function Page() {
           {event.gallery.map(({ src, alt }, index) => (
             <li
               key={src}
-              className="relative aspect-2048/1365 bg-muted text-caption first:col-span-2 lg:first:col-span-1"
+              className="relative aspect-2048/1365 break-inside-avoid bg-muted text-caption first:col-span-2 lg:first:col-span-1"
             >
               <Image
                 src={src}
@@ -203,7 +221,7 @@ export default async function Page() {
         </SectionLabel>
         <ul className={peopleGrid}>
           {event.team.map((member) => (
-            <li key={member.name} className="min-w-0 wrap-break-word">
+            <li key={member.name} className="min-w-0 break-inside-avoid wrap-break-word">
               <Image
                 src={member.photo}
                 alt=""
@@ -225,7 +243,7 @@ export default async function Page() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${member.name} on ${name}`}
-                          className="flex rounded-sm p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex rounded-sm p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <Icon aria-hidden className="size-5" />
                         </a>

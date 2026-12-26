@@ -64,5 +64,13 @@
     "otherLanguage": "Đọc bài viết này bằng tiếng Việt",
     "album": "See the photo album",
     "photoCount": "{count, number} photos"
+  },
+  "cookies": {
+    "question": "This site uses Google Analytics to count visits. Until you accept, it only sends anonymous statistics and stores no cookies.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "label": "Cookies",
+    "announcement": "There is a question about cookies at the end of the page.",
+    "settings": "Cookie settings"
   }
 }

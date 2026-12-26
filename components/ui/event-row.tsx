@@ -28,7 +28,7 @@ function EventRow({
           target: "_blank",
           rel: "noopener noreferrer",
         })}
-        className="group/event-row flex flex-wrap items-start gap-x-4 rounded-sm py-4 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:gap-x-6"
+        className="group/event-row flex flex-wrap items-start gap-x-4 rounded-sm py-4 text-foreground outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:gap-x-6"
       >
         <span className="w-12 shrink-0 text-muted-foreground tabular-nums">
           {year}
