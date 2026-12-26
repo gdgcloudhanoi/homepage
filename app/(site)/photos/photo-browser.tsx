@@ -17,6 +17,9 @@ import { photoTitle } from "./photo-title";
 type EntryState = { fromGrid?: boolean } | null;
 
 function openPhoto({ href }: GalleryPhoto) {
+  // The second click of a double click can come before the viewer covers the tiles. With a second
+  // entry, closing would go back to the photo instead of the grid.
+  if (location.pathname !== photosPage.path) return;
   history.pushState({ fromGrid: true } satisfies EntryState, "", href);
 }
 
