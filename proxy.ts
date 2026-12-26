@@ -8,6 +8,7 @@ import { logDatabaseError } from "@/lib/db/errors";
 import { isShown } from "@/lib/db/photos";
 import { isPhotoId } from "@/lib/photo-id";
 import { photos } from "@/lib/photos";
+import { findRegistrationEvent, registrationStatus } from "@/lib/registration/window";
 import { parseKey, resolveLink } from "@/lib/short-links";
 import { TtlCache } from "@/lib/ttl-cache";
 
@@ -28,12 +29,42 @@ const links = new TtlCache<ShortLink | null>(MINUTE, 1_000);
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/s" || pathname.startsWith("/s/")) return shortLink(request);
+  if (pathname.startsWith("/events/")) return eventPage(request);
   const found = pathname.startsWith("/blog/") ? postPaths.has(pathname) : await hasPhoto(pathname);
   return found ? NextResponse.next() : notFound(request);
 }
 
 const notFound = (request: NextRequest) =>
   NextResponse.rewrite(new URL("/_no-such-page", request.url));
+
+/**
+ * An event page is prerendered as it is when nobody can register. The copy in its `live` folder is
+ * rendered for each request, and answers instead while the form is there or about to be, and when
+ * there is a ticket in the address. So the clock decides at every visit, and all other visits stay
+ * as fast as a file.
+ */
+function eventPage(request: NextRequest) {
+  const { nextUrl, method } = request;
+  const [, , id, live] = nextUrl.pathname.split("/");
+  const event = findRegistrationEvent(id);
+  if (!event) return NextResponse.next();
+
+  const hasTicket = nextUrl.searchParams.has("ticket");
+  // A form can arrive after the end, and only the live page knows its action.
+  const needsLive = hasTicket || method === "POST" || registrationStatus(event) !== "closed";
+  const url = nextUrl.clone();
+  url.pathname = `/events/${id}/live`;
+  // The live page can be asked for by its own address too. `next start -H 127.0.0.1` does so for
+  // every rewrite: Next takes this machine for another one and sends itself a request.
+  const response = needsLive && !live ? NextResponse.rewrite(url) : NextResponse.next();
+  if (hasTicket) {
+    // Whoever has the address has the ticket. A header and not a <meta>, which would come after the
+    // first files of the page have been requested.
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return response;
+}
 
 async function hasPhoto(pathname: string): Promise<boolean> {
   if (photoFiles.has(pathname)) return true;
@@ -99,4 +130,6 @@ function isVisit(request: NextRequest) {
   return !destination || destination === "document";
 }
 
-export const config = { matcher: ["/blog/:slug+", "/photos/:path+", "/s", "/s/:key"] };
+export const config = {
+  matcher: ["/blog/:slug+", "/events/:id", "/events/:id/live", "/photos/:path+", "/s", "/s/:key"],
+};

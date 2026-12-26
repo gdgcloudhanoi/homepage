@@ -61,7 +61,13 @@ function files(value: unknown): string[] {
   if (typeof value !== "object" || value === null) return [];
   return Object.values(value).flatMap(files);
 }
-const referenced = files([siteContent, bwaiCloud2025, devfestCloud2024, devfestCloud2026]);
+const referenced = files([
+  siteContent,
+  bwaiCloud2025,
+  devfestCloud2024,
+  devfestCloud2026,
+  registrationEvents,
+]);
 for (const file of referenced) {
   // /opengraph-image.jpg is served from app/, the rest from public/.
   const onDisk = file === siteContent.site.ogImage ? `app${file}` : `public${file}`;
@@ -72,7 +78,11 @@ for (const file of referenced) {
 assert.equal(new Set(registrationEvents.map(({ id }) => id)).size, registrationEvents.length);
 for (const { id, window, mail } of registrationEvents) {
   assert.match(id, /^(?=.{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$/);
-  assert.ok(existsSync(path.join(root, `app/(event)/events/${id}/page.tsx`)), `${id} has no page`);
+  // proxy.ts sends visitors to the second one while people can register.
+  for (const page of ["page.tsx", "live/page.tsx"]) {
+    const file = `app/(event)/events/${id}/${page}`;
+    assert.ok(existsSync(path.join(root, file)), `missing ${file}`);
+  }
   for (const { src } of [mail.header, mail.footer]) assert.match(src, /^https:\/\//, id);
   if (!window) continue;
   for (const instant of [window.opensAt, window.closesAt]) {
